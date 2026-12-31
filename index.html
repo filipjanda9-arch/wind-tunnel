@@ -19,44 +19,22 @@ select,button{font:inherit;color:var(--fg);background:var(--panel);border:1px so
 button{touch-action:none;font-weight:600}button:active,button.on{background:var(--a);color:#10262f}
 #pads{display:grid;grid-template-columns:repeat(3,1fr) 1.25fr;grid-auto-rows:44px;gap:5px}
 #pads .up{grid-column:4;grid-row:1}#pads .dn{grid-column:4;grid-row:2}
+@media(orientation:landscape) and (max-height:600px){main{max-width:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto) 1fr}#view{grid-column:1;grid-row:1/-1}#pads{grid-auto-rows:38px}}
 #sc{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 6px) 6px calc(env(safe-area-inset-bottom,0px) + 6px);max-width:520px;margin:auto}
 #sc[hidden]{display:none}#cv{position:relative;inset:auto;flex:1;min-height:0;width:100%}
 #say{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px;font-size:15px;min-height:62px}
 #act{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#act button,#act select{padding:11px;flex:1}
 #act .sw{flex:0 0 40px;height:40px;border:3px solid var(--line);border-radius:50%}#act .sw.on{border-color:var(--fg);outline:3px solid var(--a)}
 #mass,#suit{display:none}
-#sc.menu.score #say{top:36px;bottom:170px;overflow:auto;white-space:pre-line;font-size:14px;font-weight:600}
-#sc.menu.score #act{top:auto;bottom:36px}
-#sc.menu #act button:disabled{background:#9aa4a899;color:#59646a;border-color:#6b757a}
 #pads button,header button,#act button:not(.sw),select{background:color-mix(in srgb,var(--panel) 35%,transparent)}
 #pads button.on,button:active{background:var(--a)}
 #sc.menu #say,#sc.menu #act{position:absolute;left:36px;right:36px;text-align:center}
 #sc.menu #say{top:36%;font-size:22px;font-weight:800;border:3px solid #141414;background:#fffd;color:#10262f}
 #sc.menu #act{top:54%;flex-direction:column}#sc.menu #act button{background:#ffc83d99;color:#141414;border:3px solid #141414;font-size:17px;flex:none}
-header #task{background:#ffc83d55;border:2px solid #ffc83d;border-radius:20px;padding:7px 12px;color:var(--fg)}
-header button.ham,#sc button.ham{background:#ffc83d99;color:#141414;border:3px solid #141414;font-size:20px;line-height:1;padding:7px 11px;border-radius:10px}
-#ham2{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px}#sc.menu #ham2{display:none}
-#pz{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:24px;background:rgba(10,30,45,.3)}#pz[hidden]{display:none}
-#pbox{background:#fff6;border:3px solid #141414;border-radius:14px;height:48%;max-width:440px;width:100%;margin:auto auto 8px}#pc{position:static;display:block;width:100%;height:100%}
-#pz button{width:100%;max-width:440px;margin:0 auto;background:#ffc83d99;color:#141414;border:3px solid #141414;font-size:17px;padding:11px}
-#pz #back{max-width:180px;font-size:14px;padding:7px;margin-bottom:auto}
-#pz button:disabled{background:#9aa4a899;color:#59646a}
-main{position:relative;padding:0}#view{position:absolute;inset:0}canvas#c{border-radius:0}
-main header{position:absolute;z-index:2;left:6px;right:6px;top:6px}header #task{background:#ffc83dbb;color:#141414;font-size:13px}
-#ctl{position:absolute;z-index:2;left:6px;right:6px;bottom:6px;display:flex;flex-direction:column;gap:4px}
-#stats{font-size:11px;line-height:1.1}#stats div{background:#ffc83d88;color:#141414;padding:2px}#stats b{font-size:14px}
-#ctl label.row{background:#ffc83d88;color:#141414;border-radius:10px;padding:0 8px;font-size:12px}
-#ctl select,#ctl #pads button{background:#ffc83d88;color:#141414;border:2px solid #141414}
-#ctl #pads button.on{background:#ffc83d}#pads{grid-template-columns:repeat(3,1fr) 8px 1.2fr;grid-auto-rows:40px;font-size:12px}#pads .up,#pads .dn{grid-column:5}#pads [data-k="q"]{grid-column:1}
-#sc:not(.menu) #act{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
-#sc:not(.menu) #act button:not(.sw),#sc:not(.menu) #act select{background:#ffc83dbb;color:#141414;border:3px solid #141414;font-weight:700}
-#pbox{display:flex;flex-direction:column}#pc{flex:1;min-height:0}#ptxt{white-space:pre-line;text-align:center;color:#10262f;font-weight:700;font-size:16px;padding:10px 8px 0}#ptxt:empty{display:none}
-#pz.day #pbox{height:62%}#pz.day #home,#pz.day #reset,#pz.day #back,#pz:not(.day) #nextday,#pz:not(.day) #daymenu{display:none}#pz #daymenu{margin-bottom:auto}
-#sc.menu.score.warn #say{top:44%;font-size:21px;line-height:1.35;font-weight:800;text-align:center}
 </style></head><body><main>
-<header><div id="task"></div><button id="ham" class="ham" aria-label="Pozastavit">☰</button></header>
+<header><div id="task"></div><button id="home">Menu</button><button id="reset">Restart</button></header>
 <div id="view"><canvas id="c" aria-label="Větrný tunel"></canvas></div>
-<div id="ctl"><div id="stats"><div>Vítr km/h<b id="s0"></b></div><div>Vznášení<b id="s1"></b></div><div>Výška m<b id="s2"></b></div><div>Body<b id="s3"></b></div></div>
+<div id="stats"><div>Vítr km/h<b id="s0"></b></div><div>Vznášení<b id="s1"></b></div><div>Výška m<b id="s2"></b></div><div>Body<b id="s3"></b></div></div>
 <label class="row"><span style="flex:0 0 92px">Ventilátor <b id="wv"></b></span><input id="wind" type="range" min="0" max="360" value="0"></label>
 <div class="row">
 <select id="pos" aria-label="Poloha"><option value="0">Na břiše</option><option value="1">Na zádech</option><option value="2">Sit fly</option><option value="3">Head down</option></select>
@@ -67,10 +45,9 @@ main header{position:absolute;z-index:2;left:6px;right:6px;top:6px}header #task{
 <button data-k="a">↺ Otočka</button><button data-k="w">▲ Vpřed</button><button data-k="d">Otočka ↻</button>
 <button data-k="q">◀ Úkrok</button><button data-k="s">▼ Vzad</button><button data-k="e">Úkrok ▶</button>
 <button class="up" data-k="arrowup">⤒ Stoupat</button><button class="dn" data-k="arrowdown">⤓ Klesat</button>
-</div></div>
+</div>
 </main>
-<div id="sc"><canvas id="cv" aria-label="Scéna"></canvas><div id="say" aria-live="polite"></div><div id="act"></div><button id="ham2" class="ham" aria-label="Pozastavit">☰</button></div>
-<div id="pz" hidden><div id="pbox"><div id="ptxt"></div><canvas id="pc" aria-label="Letec"></canvas></div><button id="home">Menu</button><button id="reset">Restartovat</button><button id="back">Zpět</button><button id="nextday">Další den</button><button id="daymenu">Menu</button></div>
+<div id="sc"><canvas id="cv" aria-label="Scéna"></canvas><div id="say" aria-live="polite"></div><div id="act"></div></div>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d');
 // CdA v m² pro neutrální polohu
@@ -78,11 +55,9 @@ const P=[{a:.45,h:1},{a:.39,h:.9},{a:.30,h:1.3},{a:.23,h:1.5}],R=2.15,H=10,G=9.8
 const keys={};let s,streaks=[...Array(70)].map(()=>({x:Math.random()*2-1,y:Math.random()*H}));
 let TASKS=[];
 for(let i=15;i<=120;i++)$('mass').add(new Option(i+' kg',i,false,i===78));
-function reset(){s={tin:0,tout:0,pose:0,side:1,bub:'',bt:0,quiet:0,was:{air:0,lost:false,n:0},th:0,om:0,lost:false,pk:{},x:0,z:0,y:0,vx:0,vy:0,vz:0,h:Math.PI/2,w:0,wind:0,body:0,hold:0,turn:0,n:0,msg:'',mt:0,score:0,t:0,air:0};$('wind').value=0}
+function reset(){s={side:1,bub:'',bt:0,quiet:0,was:{air:0,lost:false,n:0},th:0,om:0,lost:false,pk:{},x:0,z:0,y:0,vx:0,vy:0,vz:0,h:0,w:0,wind:0,body:0,hold:0,turn:0,n:0,msg:'',mt:0,score:0,t:0,air:0};$('wind').value=0}
 function say(m){s.msg=m;s.mt=3}
 function step(dt){
- s.tin+=dt;s.pose+=Math.max(-dt*1.6,Math.min(dt*1.6,(s.y>.25?1:0)-s.pose));
- if(s.tin<2)$('wind').value=0;
  const k=n=>keys[n]?1:0,m=+$('mass').value,p=P[$('pos').value];
  s.t+=dt;
  // ventilátory mají setrvačnost
@@ -141,17 +116,12 @@ function grad(x0,y0,x1,y1,st){const q=g.createLinearGradient(x0,y0,x1,y1);st.for
 function limb(pts,w,color){for(const[lw,cl]of[[w+3,'#081217'],[w,color],[w*.25,'#ffffff55']]){g.lineWidth=lw;g.strokeStyle=cl;g.beginPath();pts.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.stroke()}}
 function dot(x,y,r,f){g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 function draw(){
- const W=c.clientWidth,CH=c.clientHeight,V=CH-$('ctl').offsetHeight-8,d=devicePixelRatio||1;
- if(c.width!==Math.round(W*d)||c.height!==Math.round(CH*d)){c.width=Math.round(W*d);c.height=Math.round(CH*d)}
+ const W=c.clientWidth,V=c.clientHeight,d=devicePixelRatio||1;
+ if(c.width!==Math.round(W*d)||c.height!==Math.round(V*d)){c.width=Math.round(W*d);c.height=Math.round(V*d)}
  g.setTransform(d,0,0,d,0,0);
- const S=Math.min((W-44)/(2*R),(V-104)/(H+.6)),cx=W/2,base=V-42,X=x=>cx+x*S,Y=y=>base-y*S,T=TASKS[s.n],L=X(-R),E=X(R),top=Y(H+.5),suit=V.color,power=s.wind/84;
- wall(g,W,CH);
-  const fy=base-30;windowAt(g,18,18,W-36,fy-42);
- g.fillStyle=grad(0,fy,0,V,['#7a5330','#c4935c']);g.fillRect(0,fy,W,CH-fy);g.strokeStyle='#5f3f24';g.lineWidth=1;
- for(let i=-8;i<=8;i++)line(W/2+i*W/12,fy,W/2+i*W/6,V);for(const t of[.18,.45,.8])line(0,fy+(V-fy)*t,W,fy+(V-fy)*t);
- g.fillStyle='#00000030';g.fillRect(0,fy,W,4);const tt=Math.max(120,Math.min(V*.6,(W-E)/.8));xmas(g,W,W-tt*.43-2,V-12,tt);
- for(const lx of[20,W-20]){const gl=g.createRadialGradient(lx,0,5,lx,0,V*.6);gl.addColorStop(0,'rgba(255,214,140,.5)');gl.addColorStop(1,'rgba(255,214,140,0)');g.fillStyle=gl;g.fillRect(0,0,W,V)}
- g.fillStyle=grad(L,0,E,0,['#7fd0ee66','#0f2f3e40','#0f2f3e30','#0f2f3e40','#7fd0ee66']);g.fillRect(L,top,E-L,base-top);
+ const S=Math.min((W-44)/(2*R),(V-62)/(H+.6)),cx=W/2,base=V-42,X=x=>cx+x*S,Y=y=>base-y*S,T=TASKS[s.n],L=X(-R),E=X(R),top=Y(H+.5),suit=V.color,power=s.wind/84;
+ g.fillStyle=grad(0,0,0,V,['#071a26','#123b4e']);g.fillRect(0,0,W,V);
+ g.fillStyle=grad(L,0,E,0,['#2b6276','#143b4c','#0f2f3e','#143b4c','#2b6276']);g.fillRect(L,top,E-L,base-top);
  g.lineCap='round';g.lineWidth=1.5;
  for(const q of streaks){const x=X(q.x*R*.96),y=Y(q.y),n=Math.min(s.wind*.5*S/30,base-y);g.strokeStyle=grad(x,y,x,y+n+1,[`rgba(190,240,255,${Math.min(.7,power)})`,'rgba(190,240,255,0)']);line(x,y,x,y+n)}
  // odlesky skla a výškové značky
@@ -168,39 +138,17 @@ function draw(){
  const sag=s.y<.05?7:0;g.strokeStyle='#d5e4ea99';g.lineWidth=1;
  for(let i=0;i<=24;i++){const x=L+(E-L)*i/24;line(x,base,x+(E-L)/24,base+10);line(x,base,x-(E-L)/24,base+10)}
  g.lineWidth=2.5;g.beginPath();g.moveTo(L,base);g.quadraticCurveTo(X(s.x),base+sag*2,E,base);g.stroke();
- if(T&&!T.land){const y=Y(T.y),pr=Math.min(1,s.hold/3);g.strokeStyle='#45e0b2';g.fillStyle='#45e0b21c';g.lineWidth=2.5;g.setLineDash([9,7]);g.beginPath();g.rect(X(-1.4),y-.8*S,2.8*S,1.6*S);g.fill();g.stroke();g.setLineDash([]);g.fillStyle='#45e0b2';g.fillRect(X(-1.4),y+.8*S+4,2.8*S*pr,5);}
+ if(T&&!T.land){const y=Y(T.y),pr=Math.min(1,s.hold/3);g.strokeStyle='#45e0b2';g.fillStyle='#45e0b21c';g.shadowColor='#45e0b2';g.shadowBlur=14;g.lineWidth=2.5;g.setLineDash([9,7]);g.beginPath();g.rect(X(-1.4),y-.8*S,2.8*S,1.6*S);g.fill();g.stroke();g.setLineDash([]);g.fillStyle='#45e0b2';g.fillRect(X(-1.4),y+.8*S+4,2.8*S*pr,5);g.shadowBlur=0}
  // letec: stejná postava jako ve scénách
  const p=+$('pos').value,b=s.body,k=Math.min(sceneK(W,V0()),(E-L)/280),half=110*k;
  const wob=Math.sin(s.t*31)*power*.02,px0=Math.max(L+half,Math.min(E-half,X(s.x))),py0=Y(s.y)-32*k*Math.max(0,1-s.y);
  g.fillStyle=`rgba(0,0,0,${.4/(1+s.y)})`;g.beginPath();g.ellipse(px0,base+3,70*k,5,0,0,7);g.fill();
- // dveře, stání na síti a přechod do letu
- const doorX=E-36*k-6;
- g.fillStyle=s.tin<2||s.tout>0?'#06141d':'#bde8ff22';g.strokeStyle='#cfe9f3';g.lineWidth=3;g.beginPath();g.roundRect(doorX-34*k,base-220*k,68*k,220*k,6);g.fill();g.stroke();
- const vt=Math.sqrt(2*+$('mass').value*G/(RHO*P[p].a*$('suit').value*Math.pow($('mass').value/78,.4))),lift=Math.min(1,s.wind/vt),q=s.pose;
- o=g;g.save();
- if(q<.5){
-  const w=s.tout>0?Math.min(1,s.tout/2):1-Math.min(1,s.tin/2),x=px0+(doorX-px0)*w,walk=w>0&&w<1?(s.tout>0?1:-1):0,flap=Math.sin(s.t*29)*.12*lift;
-  g.translate(x,Y(s.y)-100*k);g.rotate(q*Math.PI/2);
-  person(0,100*k,k,walk,false,walk?null:{arm:.2+1.9*lift*lift+flap,leg:.08+.2*q});
- }else{
-  const t=Math.min(1,(q-.5)*2);
-  g.translate(px0,(Y(s.y)-100*k)*(1-t)+py0*t);g.rotate(-(1-t)*Math.PI/4);g.scale(k,k);side(p,b);
- }
- g.restore();o=oc;
+ o=g;g.save();g.translate(px0,py0);g.scale(k,k);side(p,b);g.restore();o=oc;
  if(s.bt>0){const side=s.side,edge=px0+side*(half+4),w=Math.max(92,Math.min(160,side>0?W-edge-4:edge-4)),bx=Math.max(4,Math.min(W-w-4,side>0?edge:edge-w));bubble(g,s.bub,bx,py0,w,side)}
- tag(g,6,62);g.font='11px system-ui';
- // stručná rada přímo u letce: poloha a co udělat
- if(T&&s.tin>=2&&s.n<10){
-  const ok=!s.lost&&Math.abs(s.y-T.y)<=.8&&Math.hypot(s.x,s.z)<=1.4&&p===T.p;
-  const act=s.lost?'drž ↓':p!==T.p?'přepni polohu':s.y<.1?'přidej vítr':s.y<T.y-.8?'výš ↑':s.y>T.y+.8?'níž ↓':Math.hypot(s.x,s.z)>1.4?'do středu':T.spin&&Math.abs(s.turn)<6.28?'otoč se ↻':'DRŽ!';
-  const tx_=(s.lost?'Srovnej se':['Na břiše','Na zádech','Sit fly','Head down'][T.p])+' · '+act;
-  g.font='bold 18px system-ui';g.textAlign='center';const bw=Math.min(W-12,g.measureText(tx_).width+28);
-  g.fillStyle=s.lost?'#e63946':ok?'#45e0b2':'#ffc83d';g.beginPath();g.roundRect(cx-bw/2,V-31,bw,30,15);g.fill();g.fillStyle=s.lost?'#fff':'#141414';g.fillText(tx_,cx,V-10,bw-14);g.textAlign='left';g.font='11px system-ui';
- }
  // ukazatel stability
- const bal=Math.max(0,1-Math.abs(s.th)/.9);g.fillStyle='#000a';g.fillRect(L+6,Math.max(top+8,108),86,30);g.fillStyle='#fff';g.fillText('Stabilita',L+10,Math.max(top+8,108)+12);g.fillStyle=bal>.6?'#45e0b2':bal>.25?'#ffc83d':'#ff5a5a';g.fillRect(L+10,Math.max(top+8,108)+18,78*bal,7);
+ const bal=Math.max(0,1-Math.abs(s.th)/.9);g.fillStyle='#000a';g.fillRect(L+6,top+8,86,30);g.fillStyle='#fff';g.fillText('Stabilita',L+10,top+20);g.fillStyle=bal>.6?'#45e0b2':bal>.25?'#ffc83d':'#ff5a5a';g.fillRect(L+10,top+26,78*bal,7);
  // půdorys
- const ms=Math.min(20,W/17),mx=W-R*ms-6,my=R*ms+66;
+ const ms=Math.min(20,W/17),mx=E-R*ms-8,my=top+R*ms+10;
  dot(mx,my,R*ms,'#06141ddd');g.strokeStyle='#8fb6c6';g.lineWidth=2;g.beginPath();g.arc(mx,my,R*ms,0,7);g.stroke();
  const px=mx+s.x*ms,py=my-s.z*ms;o=g;g.save();g.translate(px,py);g.rotate(s.h+(s.lost?s.th:0));g.scale(ms/90,ms/90);mini(+$('pos').value);g.restore();o=oc;
  g.textAlign='center';g.fillStyle='#cfe9f3';g.fillText('shora',mx,my+R*ms+12);
@@ -224,73 +172,68 @@ const cv=$('cv'),oc=cv.getContext('2d'),INK='#141414';let o=oc;
 const V0=()=>Math.max(300,innerHeight-190);
 const COLORS=[['červenou','#e63946'],['modrou','#2a7fde'],['zelenou','#2fae60'],['žlutou','#ffc83d'],['fialovou','#8e5bd0'],['oranžovou','#ff7a2f']];
 const FITS=[['přiléhavou',.9],['normální',1],['volnou',1.1]];
-const PEOPLE=[['Tereza',1,1,1],['Adam',1,0,1],['Nela',1,1,1],['Filip',1,0,1],['Anička',1,1],['Kuba',1,0],['Ema',1,1],['Matěj',1,0],['paní Nováková',0,1],['pan Dvořák',0,0],['paní Veselá',0,1],['pan Král',0,0]];
+const PEOPLE=[['Anička',1,1],['Kuba',1,0],['Ema',1,1],['Matěj',1,0],['paní Nováková',0,1],['pan Dvořák',0,0],['paní Veselá',0,1],['pan Král',0,0]];
 const pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
 let V,mode,t0=0,now=0,count=0,prev='';
 const T2=(c,a)=>V.child?c:a;
-let bub='',mine='';
-function me(t){talk('');mine=t}
-function talk(text,btns=[]){const m=mode!=='menu'&&text.match(/^(?:[^„]*: )?„(.*)“(.*)$/);bub=m?m[1]:'';mine='';$('say').textContent=mode==='menu'?text:'';$('say').hidden=mode!=='menu';$('act').innerHTML='';for(const[l,fn]of btns){const b=document.createElement('button');b.textContent=l;b.onclick=fn;$('act').append(b)}}
+let bub='';
+function talk(text,btns=[]){const m=mode!=='menu'&&text.match(/^(?:[^„]*: )?„(.*)“(.*)$/);bub=m?m[1]:'';$('say').textContent=m?m[2].trim():text;$('say').hidden=!$('say').textContent;$('act').innerHTML='';for(const[l,fn]of btns){const b=document.createElement('button');b.textContent=l;b.onclick=fn;$('act').append(b)}}
 function go(m){mode=m;t0=now}
 const sceneK=(W,H2)=>Math.min(H2/300,W/330)*(V.child?.5+V.cm/550:1);
 function visitor(){$('sc').className='';
  let p;do p=pick(PEOPLE);while(p[0]===prev);prev=p[0];
- const child=!!p[1],teen=!!p[3],age=teen?rnd(12,18):child?rnd(5,12):rnd(18,61),cm=teen?rnd(150,183):child?rnd(62+age*7,72+age*7):rnd(160,192);
- V={name:p[0],teen,child,girl:p[2],age,cm,kg:teen?rnd(40,71):child?rnd(age*3+3,age*3+9):rnd(55,98),skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f']),shirt:pick(['#9ad1d4','#f7a1c4','#c6de7a','#b9b4f0']),want:pick(COLORS),fit:pick(FITS),hero:child&&!teen&&Math.random()<.4,color:'#e63946',dress:0,zip:0,helm:0,strap:0};
- if(V.hero)V.want=COLORS[1];V.coat=1;V.wear=makeWear(V.child,V.teen);count++;$('say').style.fontSize='';sc(true);go('arrive');talk(`${dateOf(st.day)}: přichází letec ${count}…`);
+ const child=!!p[1],age=child?rnd(5,13):rnd(18,61),cm=child?rnd(62+age*7,72+age*7):rnd(160,192);
+ V={name:p[0],child,girl:p[2],age,cm,kg:child?rnd(age*3+3,age*3+9):rnd(55,98),skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f']),shirt:pick(['#9ad1d4','#f7a1c4','#c6de7a','#b9b4f0']),want:pick(COLORS),fit:pick(FITS),hero:child&&Math.random()<.4,color:'#e63946',dress:0,zip:0,helm:0,strap:0};
+ if(V.hero)V.want=COLORS[1];count++;$('say').style.fontSize='';sc(true);go('arrive');talk('Přichází návštěvník číslo '+count+'…');
 }
 function sc(v){$('sc').hidden=!v}
-function intro(){go('wait');talk(`„${V.teen?'Čau':'Dobrý den'}, chci si zalétat! Je mi ${V.age} let, vážím ${V.kg} kg a měřím ${V.cm} cm.“`,[[T2('Jakou kombinézu chceš?','Jakou kombinézu si přejete?'),ask]])}
+function intro(){go('wait');talk(`${V.name}: „Dobrý den, chci si zalétat! Je mi ${V.age} let, vážím ${V.kg} kg a měřím ${V.cm} cm.“`,[[T2('Jakou kombinézu chceš?','Jakou kombinézu si přejete?'),ask]])}
 function ask(){
  let col=null;go('wait');
  talk(V.hero?`„Chci SUPERHRDINSKÝ set! A ${V.fit[0]}!“`:`„Chtěl${V.girl?'a':''} bych ${V.want[0]} a ${V.fit[0]}.“`);let hero=false;
- mine=T2('Jakou kombinézu chceš?','Jakou kombinézu si přejete?');
  const sel=document.createElement('select');sel.setAttribute('aria-label','Střih');for(const[n]of FITS)sel.add(new Option(n[0].toUpperCase()+n.slice(1),n));
  const row=COLORS.map(c=>{const b=document.createElement('button');b.className='sw';b.style.background=c[1];b.setAttribute('aria-label',c[0]);b.onclick=()=>{col=c;row.forEach(x=>x.classList.toggle('on',x===b))};return b});
  const give=document.createElement('button');give.textContent='Podat kombinézu';
  give.onclick=()=>{
-  if(!col){mine='Nejdřív vyberu barvu.';return}
+  if(!col){$('say').hidden=false,$('say').textContent='Nejdřív vyber barvu.';return}
   if(hero!==V.hero){bub=V.hero?'Já chci ten superhrdinský set!':'Superhrdinský set nechci, jen obyčejnou.';return}
-  if(col!==V.want||sel.value!==V.fit[0]){bub=`${V.teen?'Tak tohle fakt ne.':T2('To není ono!','To bohužel není ono.')} Chci ${V.want[0]} a ${V.fit[0]}.`;return}
-  V.color=col[1];V.coat=0;go('dress');me(T2('Obleč si ji a zapni zip.','Oblečte se prosím a zapněte zip.'))};
+  if(col!==V.want||sel.value!==V.fit[0]){bub=`${T2('To není ono!','To bohužel není ono.')} Chci ${V.want[0]} a ${V.fit[0]}.`;return}
+  V.color=col[1];go('dress');talk(T2('Obleč si ji a zapni zip.','Oblečte se prosím a zapněte zip.'))};
  $('act').append(...row,sel,give);
- if(V.child&&!V.teen){const hb=document.createElement('button');hb.textContent='🦸 Superhrdinský set (+20 Kč)';hb.onclick=()=>{hero=!hero;hb.classList.toggle('on',hero);if(hero){col=COLORS[1];row.forEach((x,i)=>x.classList.toggle('on',i===1))}};$('act').append(hb)}
+ if(V.child){const hb=document.createElement('button');hb.textContent='🦸 Superhrdinský set (+20 Kč)';hb.onclick=()=>{hero=!hero;hb.classList.toggle('on',hero);if(hero){col=COLORS[1];row.forEach((x,i)=>x.classList.toggle('on',i===1))}};$('act').append(hb)}
 }
 function fly(){
  sc(false);mode='fly';reset();$('mass').value=V.kg;$('suit').value=V.fit[1];$('pos').value=0;
- [...$('pos').options].forEach(x=>x.disabled=V.child&&x.value>(V.teen?2:1));
- const kinds=V.teen?[0,0,1,2]:V.child?[0,0,0,1]:[0,0,1,2,3];
+ [...$('pos').options].forEach(x=>x.disabled=V.child&&x.value>1);
+ const kinds=V.child?[0,0,0,1]:[0,0,1,2,3];
  TASKS=[...Array(10)].map((_,i)=>{const p=i<2?0:pick(kinds),spin=i>1&&p===0&&Math.random()<.4,y=+(1.5+Math.random()*(V.child?2.5:4.5)).toFixed(1),n=['na břiše','na zádech','v sit fly','v head down'][p];
   return{p,y,spin,t:spin?`Otočka 360° v kruhu (${y} m)`:`Vydrž ${n} v kruhu (${y} m)`}});
  say(T2('Ahoj! Pomalu přidej vítr.','Vítejte v tunelu. Přidávejte vítr pomalu.'));
 }
 let cash=0;
 const price=()=>V.child?60+(V.hero?20:0):100;
-function takeHelm(){go('back2');talk(`„${V.teen?'Ty jo, to byla pecka! Na, helma.':T2('To bylo SUPER!!! Tady máš helmu.','Bylo to skvělé. Tady je helma.')}“`,[['Převzít helmu',()=>{go('unhelm');talk('Letec si rozepíná pásek a sundává helmu.')}]])}
-function takeSuit(){go('wait');talk(`„${V.teen?'A kombinéza. Skoro mi ji bylo líto sundat.':T2('A teď kombinézu.','A teď kombinéza.')}“`,[['Převzít kombinézu',()=>{go('undress');talk('Letec rozepíná zip a svléká kombinézu.')}]])}
-function thanks(){go('wait');talk(`„${V.teen?'Díky, fakt dobrý! Příště vezmu kámoše.':T2('Děkuju moc! Příště přijdu zas!','Moc vám děkuji za krásný zážitek.')}“ K zaplacení: ${price()} Kč${V.hero?' (60 Kč + 20 Kč set)':''}.`,[[`Přijmout ${price()} Kč`,()=>{record();V.coat=1;go('pay');talk(`„${V.teen?'Tady je to. Čau!':T2('Tady máš penízky. Ahoj!','Prosím, tady jsou peníze. Na shledanou!')}“ V pokladně: ${cash} Kč`)}]])}
+function takeHelm(){go('back2');talk(`„${T2('To bylo SUPER!!! Tady máš helmu.','Bylo to skvělé. Tady je helma.')}“`,[['Převzít helmu',()=>{go('unhelm');talk('Letec si rozepíná pásek a sundává helmu.')}]])}
+function takeSuit(){go('wait');talk(`„${T2('A teď kombinézu.','A teď kombinéza.')}“`,[['Převzít kombinézu',()=>{go('undress');talk('Letec rozepíná zip a svléká kombinézu.')}]])}
+function thanks(){go('wait');talk(`„${T2('Děkuju moc! Příště přijdu zas!','Moc vám děkuji za krásný zážitek.')}“ K zaplacení: ${price()} Kč${V.hero?' (60 Kč + 20 Kč set)':''}.`,[[`Přijmout ${price()} Kč`,()=>{cash+=price();go('pay');talk(`„${T2('Tady máš penízky. Ahoj!','Prosím, tady jsou peníze. Na shledanou!')}“ V pokladně: ${cash} Kč`)}]])}
 function ending(dt){
  for(const k in keys)keys[k]=0;
  $('wind').value=Math.max(0,$('wind').value-25*dt);
  s.th*=1-Math.min(1,3*dt);s.om=0;s.lost=false;s.x*=1-dt;s.z*=1-dt;s.vx=s.vz=0;s.vy=Math.max(s.vy,-1.4);
  s.msg=T2('Skvěle! Tunel vypínáme, přistáváš.','Výborně! Tunel vypínáme, přistáváte.');s.mt=1;
- if(s.y<=0&&$('wind').value<20&&s.pose<=0)s.tout+=dt;
- if(s.tout>2){sc(true);go('back');talk(`Letec se vrací (${s.score} bodů).`)}
+ if(s.y<=0&&$('wind').value<20){sc(true);go('back');talk(`Letec se vrací (${s.score} bodů).`)}
 }
 // ---------- omalovánkové postavy ----------
 function shape(fill,fn){o.beginPath();fn();o.fillStyle=fill;o.fill();o.strokeStyle=INK;o.lineWidth=3;o.stroke()}
 const rr=(x,y,w,hh,r,f)=>shape(f,()=>o.roundRect(x,y,w,hh,r));
 const circ=(x,y,r,f)=>shape(f,()=>o.arc(x,y,r,0,7));
-function person(x,y,k,walk,cheer,pose){if(walk)return walker(x,y,k,walk<0?-1:1);
+function person(x,y,k,walk,cheer,pose){
  o.save();o.translate(x,y);o.scale(k,k);o.lineCap=o.lineJoin='round';
  const sw=Math.sin(now*9)*walk;
  const body=(shirt,legs,f=1)=>{
   for(const d of[-1,1]){o.save();o.translate(d*13,-70);o.rotate(pose?-d*pose.leg:sw*d*.35);rr(-10*f,0,20*f,66,8,legs);rr(-13,60,28,14,7,'#555');o.restore()}
   for(const d of[-1,1]){o.save();o.translate(d*27,-132);o.rotate(pose?-d*pose.arm:cheer?-d*2.5:-d*.2+sw*d*.35);rr(-8*f,0,16*f,58,8,shirt);circ(0,62,9,V.skin);o.restore()}
   rr(-28*f,-142,56*f,80,15,shirt)};
- // civilní oblečení jen tam, kam ještě nedosahuje kombinéza (jinak by vykukovalo)
- o.save();if(V.dress){o.beginPath();o.rect(-150,-400,300,400-220*V.dress);o.clip()}const wr=V.coat&&!V.dress?V.wear:null;
- body(wr&&wr.type!=='tank'?wr.color:wr?V.skin:V.shirt,wr&&wr.overall?wr.color:'#4f6fa8');if(wr)wearBody(wr,1);o.restore();
+ body(V.shirt,'#4f6fa8');
  if(V.dress){o.save();o.beginPath();o.rect(-120,-220*V.dress,240,240);o.clip();const fw=V.fit[1]<1?.85:V.fit[1]>1?1.22:1;body(V.color,V.color,fw);
   if(V.hero){shape('#e63946',()=>{o.moveTo(-28*fw,-84);o.lineTo(28*fw,-84);o.lineTo(6,-56);o.lineTo(-6,-56);o.closePath()});rr(-28*fw,-91,56*fw,9,3,'#ffc83d')}o.restore();
   o.strokeStyle=INK;o.lineWidth=2;o.setLineDash([3,3]);o.beginPath();o.moveTo(0,-70);o.lineTo(0,-138);o.stroke();o.setLineDash([]);
@@ -299,10 +242,8 @@ function person(x,y,k,walk,cheer,pose){if(walk)return walker(x,y,k,walk<0?-1:1);
  circ(0,-170,29,V.skin);
  shape(V.hair,()=>{o.arc(0,-174,30,Math.PI*1.03,Math.PI*1.97);o.closePath()});
  for(const d of[-1,1]){o.fillStyle=INK;o.beginPath();o.arc(d*10,-170,3.5,0,7);o.fill()}
- o.lineWidth=3;o.beginPath();o.arc(0,-159,cheer?12:9,.2,2.94);o.stroke();if(wr)wearTop(wr,38);
- if(V.helm){const hy=-175-(1-V.helm)*90;shape(V.color,()=>{o.arc(0,hy,36,Math.PI*.95,Math.PI*2.05);o.closePath()});// brýle: pod sklem je obličej s očima, dole výřez pro nos
-  const glass=()=>{o.moveTo(-27,hy-4);o.lineTo(27,hy-4);o.lineTo(27,hy+11);o.quadraticCurveTo(18,hy+16,9,hy+12);o.quadraticCurveTo(5,hy+2,0,hy+2);o.quadraticCurveTo(-5,hy+2,-9,hy+12);o.quadraticCurveTo(-18,hy+16,-27,hy+11);o.closePath()};
-  if(V.helm>=1){o.beginPath();glass();o.fillStyle=V.skin;o.fill();for(const d of[-1,1]){o.fillStyle=INK;o.beginPath();o.arc(d*13,hy+5,3.5,0,7);o.fill()}}shape('#bde8ff55',glass);
+ o.lineWidth=3;o.beginPath();o.arc(0,-162,cheer?12:9,.2,2.94);o.stroke();
+ if(V.helm){const hy=-175-(1-V.helm)*90;shape(V.color,()=>{o.arc(0,hy,36,Math.PI*.95,Math.PI*2.05);o.closePath()});rr(-27,hy-4,54,13,6,'#bde8ff88');
   if(V.strap){o.strokeStyle=INK;o.lineWidth=4;o.beginPath();o.moveTo(-32,hy+4);o.quadraticCurveTo(-30,-138,-30+30*V.strap,-142);o.moveTo(32,hy+4);o.quadraticCurveTo(30,-138,30-30*V.strap,-142);o.stroke();if(V.strap>=1)rr(-6,-147,12,10,3,'#ffc83d')}}
  o.restore();
 }
@@ -332,11 +273,11 @@ function side(p,b){
  });
  parts.sort((x,y)=>y[0]-x[0]).forEach(x=>x[1]());
 }
-function bubble(c,text,x,y,w,side,fill='#fff'){
+function bubble(c,text,x,y,w,side){
  c.save();c.font='bold 13px system-ui';c.textAlign='center';
  const lines=[''];for(const word of text.split(' ')){const t=(lines.at(-1)+' '+word).trim();if(c.measureText(t).width>w-14&&lines.at(-1))lines.push(word);else lines[lines.length-1]=t}
  const hh=lines.length*16+12,top=y-hh/2;
- c.fillStyle=fill;c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.roundRect(x,top,w,hh,12);c.fill();c.stroke();
+ c.fillStyle='#fff';c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.roundRect(x,top,w,hh,12);c.fill();c.stroke();
  const e=side>0?x:x+w;c.beginPath();c.moveTo(e+side,y-6);c.lineTo(e-side*10,y);c.lineTo(e+side,y+6);c.fill();c.stroke();
  c.fillStyle=INK;lines.forEach((l,i)=>c.fillText(l,x+w/2,top+18+i*16,w-8));c.restore();
 }
@@ -344,21 +285,12 @@ function bubble(c,text,x,y,w,side,fill='#fff'){
 function comment(dt){
  const a=s.air,g_=(m,f)=>V.girl?f:m,sayIt=t=>{s.side=s.x<-.3?1:s.x>.3?-1:s.side;s.bub=t;s.bt=2.8;s.quiet=0};
  s.bt-=dt;s.quiet+=dt;
- if(V.teen){
-  if(a&&!s.was.air)sayIt('Ty brďo, já fakt letím!');
-  else if(s.lost&&!s.was.lost)sayIt('Ne ne ne, motám se!!!');
-  else if(!s.lost&&s.was.lost)sayIt('Dobrý, mám to. To nikdo neviděl.');
-  else if(s.n>s.was.n)sayIt(s.n>=10?'Cože, už konec?':pick(['Easy!','Dáno na první dobrou!','Jsem borec, ne?'].map(t=>V.girl?t.replace('borec','dobrá'):t)));
-  else if(s.msg==='Náraz do skla!'&&s.was.msg!==s.msg)sayIt('Au! To sklo je nějak blízko.');
-  else if(s.quiet>6&&s.y>.5&&!s.lost)sayIt(pick(['Tohle je pecka!','Natočil to někdo?','Hustýýý!','Lepší než jakákoliv hra!','Kámoši mi to neuvěří.']));
- }
- else if(a&&!s.was.air)sayIt(T2('JÁ LÉTÁM! Koukej, já letím!!!','Páni, já opravdu letím!'));
+ if(a&&!s.was.air)sayIt(T2('JÁ LÉTÁM! Koukej, já letím!!!','Páni, já opravdu letím!'));
  else if(s.lost&&!s.was.lost)sayIt(T2('UÁÁÁÁÁÁÁ! Točím se!!!','Uááá, ztrácím rovnováhu!'));
  else if(!s.lost&&s.was.lost)sayIt(T2('Uf! Už to zase mám!','Uf, už to mám pod kontrolou.'));
  else if(s.n>s.was.n)sayIt(s.n>=10?T2('Už konec? Ještě chvilku, prosím!','Škoda, že už je konec.'):T2(g_('JOOO! Dal jsem to!!!','JOOO! Dala jsem to!!!'),'Výborně, to vyšlo!'));
  else if(s.msg==='Náraz do skla!'&&s.was.msg!==s.msg)sayIt(T2('Au! Bum do skla!','Au, to bylo sklo!'));
  else if(s.quiet>6&&s.y>.5&&!s.lost)sayIt(pick(V.hero?['Superhrdina letííí!','Zachráním svět!','Podívej na moje superslipy, jak letí!','Mám supersílu!']:V.child?['Juchůůů!!!','Jsem superhrdina!','Ještě výš! Ještě!','To je nejlepší den!',g_('Jsem jako pták! Viděl jsi to?','Jsem jako pták! Viděla bych tak celý den!'),'Jupííí, to lechtá v bříšku!']:['To je paráda!','Ten vítr má pořádnou sílu.','Skvělý pocit!','Tohle musím zopakovat.']));
- if(a&&!s.lost){const wl=waveLine();if(wl)sayIt(wl)}
  s.was={air:a,lost:s.lost,n:s.n,msg:s.msg};
 }
 // malá postava pro pohled shora (hlava míří nahoru)
@@ -370,368 +302,48 @@ function mini(p){
  circ(0,-48,23,V.color);
  if(p===1)rr(-16,-58,32,14,7,'#bde8ff');
 }
-// ---------- výhled z okna: Praha, denní doba a počasí ----------
-function weather(){const mon=new Date(2027,0,1+st.day).getMonth();return{season:[0,0,1,1,1,2,2,2,3,3,3,0][mon],v:(Math.imul(st.day+1,2654435761)>>>16)&1}}
-const rn=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
-const views={};
-// ---------- oblečení podle počasí ----------
-function makeWear(child,teen,r=Math.random){
- const{season:q,v}=weather(),rain=(q===1&&v===1)||(q===2&&v===1)||(q===3&&v===0),p=a=>a[r()*a.length|0];
- const w={color:p(['#d7263d','#1b6ca8','#f49d37','#5b8c5a','#7b4b94','#2e4057','#e75a7c']),type:'hoodie',child:child&&!teen};
- if(q===0){w.type='jacket';w.overall=w.child&&r()<.5;w.hat=w.child?'bobble':r()<.5?'beanie':null}
- else if(rain){if(w.child||(teen&&r()<.5)){w.type='raincoat';w.color=p(['#ffd23f','#ff6f59','#43c59e']);w.hood=true}else w.umbrella=p(['#222a35','#c1121f','#1b6ca8'])}
- else if(q===2)w.type=r()<.5?'tee':'tank';
- return w;
-}
-// trup a kapuce (před hlavou), k = šířka (z boku užší)
-function wearBody(w,k){
- if(w.type==='tank')rr(-27*k,-138,54*k,72,10,w.color);
- if(w.type==='jacket'){rr(-30*k,-143,60*k,82,14,w.color);o.strokeStyle=INK;o.lineWidth=2;for(const y of[-118,-96]){o.beginPath();o.moveTo(-30*k,y);o.lineTo(30*k,y);o.stroke()}rr(-18*k,-147,36*k,11,5,'#eee')}
- if(w.type==='hoodie'){circ(k<1?-12:0,-145,18,w.color);rr(-28*k,-142,56*k,80,15,w.color);rr(-18*k,-98,36*k,18,6,w.color)}
- if(w.type==='raincoat')shape(w.color,()=>{o.moveTo(-28*k,-142);o.lineTo(28*k,-142);o.lineTo(40*k,-46);o.lineTo(-40*k,-46);o.closePath()});
- if(w.hood)circ(k<1?-6:0,-171,37,w.color);
-}
-// čepice a deštník (před obličejem)
-function wearTop(w,handX){
- if(w.hat){shape(w.color,()=>{o.arc(0,-181,30,Math.PI,0);o.closePath()});rr(-32,-185,64,10,4,'#f4f4f4');if(w.hat==='bobble')circ(0,-214,12,'#f4f4f4')}
- if(w.umbrella){o.strokeStyle=INK;o.lineWidth=4;o.beginPath();o.moveTo(handX,-78);o.lineTo(handX,-228);o.stroke();shape(w.umbrella,()=>{o.arc(handX*.4,-218,62,Math.PI,0);o.closePath()})}
-}
-// ---------- lidé na chodníku ----------
-let waver=null;
-function passers(c,x,y,w,hh){
- const{season:q,v}=weather(),rain=(q===1&&v===1)||(q===2&&v===1)||(q===3&&v===0),night=st.min<430||st.min>(q===0?990:1200);
- const keep=[V,o];o=c;c.save();c.beginPath();c.rect(x,y,w,hh);c.clip();
- for(let i=0;i<4;i++){
-  const T=15+i*3.7,t=(now+i*6.3)/T,n=Math.floor(t),p=t-n,seed=i*97+n*13.7;let j=0;const r=()=>rn(seed+ ++j);
-  if(r()>(night?.35:rain?.6:.85))continue;
-  const watch=i===0&&!night&&r()<.6,kind=r(),child=watch?r()<.8:kind<.3,teen=!child&&kind<.5,dir=r()<.5?1:-1;
-  const ride=(q===1||q===2)&&!rain&&!watch&&r()<.45?['bike','skates','board'][r()*3|0]:null,run=!ride&&!watch&&r()<(rain?.6:.2);
-  V={dress:0,coat:1,helm:0,girl:r()<.5,skin:['#ffd7b5','#f1bd91','#c98e62','#8d5a3b'][r()*4|0],hair:['#4a2c1a','#e0a830','#222222','#b5471f'][r()*4|0],shirt:'#9ad1d4',fit:[0,1],wear:makeWear(child,teen,r),pace:ride==='board'?0:ride==='skates'?.55:run?1.7:1};
-  const k=hh*(child?.17:teen?.21:.23)/205;let a=-.1+1.2*p;
-  if(watch){
-   const stop=r()<.5?.28:.72,ph=p<.35?p/.35:p>.7?(p-.7)/.3:null;
-   if(ph===null){waver={id:n,t:now,child};o.save();person(x+stop*w,y+hh*.97,k*1.3,0,true,{arm:2.5+Math.sin(now*9)*.35,leg:.08});o.restore();continue}
-   const from=dir>0?-.1:1.1,to=dir>0?1.1:-.1;a=p<.35?from+(stop-from)*ph:stop+(to-stop)*ph;
-  }else if(dir<0)a=1-a;
-  const px=x+a*w,py=y+hh*(.935+i*.012),lift=ride?(ride==='bike'?24:9)*k:0;
-  if(ride==='bike'){o.lineWidth=Math.max(1,4*k);o.strokeStyle=INK;for(const d of[-48,48]){o.beginPath();o.arc(px+d*k,py-28*k,28*k,0,7);o.stroke()}o.strokeStyle='#c1121f';o.beginPath();o.moveTo(px-48*k,py-28*k);o.lineTo(px,py-68*k);o.lineTo(px+48*k*dir,py-28*k);o.lineTo(px+40*k*dir,py-100*k);o.stroke()}
-  walker(px,py-lift,k,dir);
-  o=c;
-  if(ride==='board'||ride==='skates'){o.fillStyle=INK;if(ride==='board')o.fillRect(px-42*k,py-9*k,84*k,5*k+1);for(const d of[-28,-10,10,28]){o.beginPath();o.arc(px+d*k,py-2*k,Math.max(.8,5*k),0,7);o.fill()}}
- }
- c.restore();[V,o]=keep;
-}
-let waved=-1;
-function waveLine(){
- if(!waver||now-waver.t>.5||waver.id===waved)return null;waved=waver.id;const kid=waver.child?'to dítě':'ten pán';
- return V.teen?pick(['Hele, mává mi někdo z chodníku!','Čau tam venku!']):V.child?pick([`Hele, ${kid} mi mává! Ahoooj!`,'Koukejte, mám diváky!!!','Ahoj tam venku! Vidíš mě?']):pick(['Podívejte, máme diváka.','Někdo nám mává z chodníku.']);
-}
-function view(c,x,y,w,hh){
- const key=Math.round(w)+'x'+Math.round(hh),d=Math.min(1.5,devicePixelRatio||1),t=performance.now();
- let k=views[key];
- if(!k){const cn=document.createElement('canvas');cn.width=Math.max(1,Math.round(w*d));cn.height=Math.max(1,Math.round(hh*d));k=views[key]={cn,t:-1e9}}
- if(t-k.t>80){k.t=t;const q=k.cn.getContext('2d');q.setTransform(d,0,0,d,0,0);paintView(q,0,0,w,hh)}
- c.drawImage(k.cn,x,y,w,hh);
- passers(c,x,y,w,hh);
-}
-function paintView(c,x,y,w,hh){
- const{season:q,v}=weather(),m=st.min,[rise,set]=[[478,985],[435,1035],[380,1080],[375,1195],[320,1240],[295,1275],[315,1265],[355,1220],[395,1165],[445,1095],[430,975],[480,962]][new Date(2027,0,1+st.day).getMonth()],cl=a=>Math.max(0,Math.min(1,a));
- const light=cl((m-rise+40)/80)*cl((set+40-m)/80),dawn=Math.max(0,1-Math.min(Math.abs(m-rise),Math.abs(m-set))/70),dk=light<.5;
- const snow=q===0&&v===0,white=q===0,rain=(q===1&&v===1)||(q===2&&v===1)||(q===3&&v===0),storm=rain&&q>1,heat=q===2&&v===0,dull=snow||rain,wind=q===3?(v?1:4):storm?3:.4;
- const X=a=>x+a*w,Y=b=>y+b*hh,u=Math.min(w,hh)/100;
- const grd=(a,b,cols)=>{const g_=c.createLinearGradient(0,Y(a),0,Y(b));cols.forEach((k,i)=>g_.addColorStop(i/(cols.length-1),k));return g_};
- const rect=(a,b,d,e,col)=>{c.fillStyle=col;c.fillRect(X(a),Y(b),d*w,e*hh)},ball=(a,b,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(X(a),Y(b),Math.max(.3,r),0,7);c.fill()};
- const poly=(col,pts)=>{c.fillStyle=col;c.beginPath();pts.forEach(([a,b],i)=>c[i?'lineTo':'moveTo'](X(a),Y(b)));c.fill()};
- const ridge=(top,amp,col,seed)=>{const p=[[0,1]];for(let i=0;i<=24;i++){const a=i/24;p.push([a,top+Math.sin(a*5+seed)*amp+Math.sin(a*13+seed*3)*amp*.35])}p.push([1,1]);poly(col,p)};
- c.save();c.beginPath();c.rect(x,y,w,hh);c.clip();
- // obloha, slunce, mraky
- c.fillStyle=grd(0,.5,dk?['#050a1f',dawn>.2?'#d9786a':'#24335c']:storm?['#333c47','#77818b']:dull?['#8d99a5','#d3dade']:dawn>.2?['#5c7fb8','#ffb981']:heat?['#2b83d6','#f3e6c4']:['#3f8fd4','#cfe8f8']);c.fillRect(x,y,w,hh);
- if(dk&&!dull)for(let i=0;i<50;i++)ball(rn(i),rn(i+99)*.35,.5+rn(i+7)*.6,'#ffffffcc');
- if(!dull){const t=cl((m-rise)/(set-rise)),sx=dk?.82:.08+.84*t,sy=dk?.1:.34-.26*Math.sin(t*Math.PI),gl=c.createRadialGradient(X(sx),Y(sy),1,X(sx),Y(sy),24*u);gl.addColorStop(0,dk?'#dfe6ff88':'#fff6c8cc');gl.addColorStop(1,'#fff6c800');c.fillStyle=gl;c.fillRect(x,y,w,hh);ball(sx,sy,(heat?6:4.5)*u,dk?'#eef0e0':'#fff8d0')}
- for(let k=0;k<(dull?9:4);k++){const a=((rn(k+3)+now*.006*wind)%1.4)-.2,b=.05+rn(k+11)*.18;for(let j=0;j<9;j++)ball(a+(rn(k*9+j)-.5)*.2,b+(rn(k*7+j+1)-.5)*.05,(4+rn(j+k)*6)*u,storm?'#4b545ecc':dull?'#c5ccd3bb':dk?'#3a466888':'#ffffff99')}
- // vzdálené kopce v oparu a Hradčany
- ridge(.4,.025,white?'#c3cfda':dk?'#1b2545':'#9db2c4',1);
- ridge(.47,.02,white?'#dfe7ec':dk?'#151e36':q===3?'#a1936f':'#7e9a82',4);
- const stone=dk?'#3a3f66':'#b9b0ac',rf=white?'#e9eef2':dk?'#2a2238':'#9c5a48';
- rect(.14,.415,.34,.045,stone);poly(rf,[[.135,.415],[.16,.395],[.46,.395],[.485,.415]]);
- for(let i=0;i<22;i++)rect(.15+i*.0145,.428,.005,.012,dk&&rn(i)>.5?'#ffd87a':'#6d6872');
- rect(.25,.36,.11,.05,dk?'#4a4668':'#8d8590');
- for(const[a,t,d]of[[.255,.29,.016],[.28,.29,.016],[.34,.265,.022],[.19,.355,.012],[.43,.365,.012]]){rect(a,t+.045,d,.4-t,dk?'#4a4668':'#857d88');poly(dk?'#232142':'#47655f',[[a-.004,t+.047],[a+d/2,t-.015],[a+d+.004,t+.047]])}
- // město pod kopcem: vzdálenější domy menší a bledší
- for(let r=0;r<7;r++){const t=.485+r*.031,sc_=.55+r*.11;c.globalAlpha=.72+r*.047;
-  for(let i=0,a=-.02;a<1;i++){const n=r*60+i,d=(.025+rn(n)*.035)*sc_,e=(.02+rn(n+1)*.028)*sc_,b=t+rn(n+2)*.012;
-   rect(a,b,d,e+.02,dk?'#232a46':['#e6d3b3','#d8b49a','#cfd0c4','#efe4cf','#c9b6bd'][n%5]);
-   poly(white?'#f0f4f7':dk?'#161b30':['#a4503c','#b5634a','#7d4a45'][n%3],[[a-.003,b],[a+d*.25,b-e*.55],[a+d*.75,b-e*.55],[a+d+.003,b]]);
-   for(let j=0;j<2;j++)rect(a+d*(.2+j*.42),b+e*.3,d*.18,e*.35,dk&&rn(n+j+5)>.45?'#ffd56e':dk?'#141a30':'#6a7282');
-   if(rn(n+9)>.92&&r<5){rect(a,b-.055*sc_,.012*sc_,.06*sc_,dk?'#2b3050':'#b3a79c');poly(dk?'#161b30':'#3f5a55',[[a-.004,b-.055*sc_],[a+.006*sc_,b-.1*sc_],[a+.012*sc_+.004,b-.055*sc_]])}
-   a+=d+.004}}
- c.globalAlpha=1;
- // Vltava s Karlovým mostem
- c.fillStyle=grd(.66,.72,dk?['#1c2a4a','#0d1530']:white?['#b9ccd8','#8aa3b5']:['#9ec3d8','#4f7d9c']);c.fillRect(x,Y(.66),w,hh*.08);
- rect(.3,.672,.5,.012,dk?'#3b3a52':'#a59a8a');for(let i=0;i<9;i++){rect(.31+i*.058,.682,.012,.025,dk?'#2c2b40':'#857b6e');if(dk)ball(.315+i*.058,.668,1.2,'#ffd56e')}
- for(let i=0;i<30;i++)rect(rn(i+40)*.95,.69+rn(i+80)*.035,.02+rn(i)*.03,.002,dk?'#ffd56e55':'#ffffff66');
- // svah kopce se stromy a chodník nahoře
- const leaf=white?['#dfe6ea','#c3ced6','#f4f7f9']:q===3?['#b4661f','#c9962a','#7d5a24']:q===1?['#6ea64f','#8cbf62','#4f8a3f']:['#3d7a37','#2f6630','#579044'];
- ridge(.735,.01,white?'#d9e2e8':dk?'#10201c':q===3?'#6d6432':'#3f6b39',2);
- for(let i=0;i<90;i++)ball(rn(i+200),.73+rn(i+300)*.06,(1.5+rn(i)*3)*u,dk?['#0e1c1c','#142624'][i%2]:leaf[i%3]);
- rect(0,.785,1,.02,dk?'#3a3f48':'#8c877f');c.fillStyle=grd(.8,1,white?['#dfe7ec','#f7fafc']:dk?['#34363d','#4a4c55']:['#9c968d','#c2bcb1']);c.fillRect(x,Y(.8),w,hh*.21);
- c.strokeStyle=white?'#c3cfd8':'#00000022';c.lineWidth=1;for(let i=-6;i<=6;i++){c.beginPath();c.moveTo(X(.5+i*.09),Y(.8));c.lineTo(X(.5+i*.2),Y(1));c.stroke()}
- for(const b of[.84,.9,.97])rect(0,b,1,.003,'#00000022');
- // zábradlí nad svahem
- rect(0,.745,1,.006,'#2a2e33');for(let i=0;i<=26;i++)rect(i/26,.745,.004,.055,'#2a2e33');
- const shadow=(a,b,r)=>{c.fillStyle='#00000033';c.beginPath();c.ellipse(X(a),Y(b),r*w,r*w*.18,0,0,7);c.fill()};
- // strom mezi lavičkami
- const sw=Math.sin(now*1.8)*.006*wind;shadow(.5,.9,.14);
- const branch=(a,b,len,ang,t)=>{const e=a+Math.sin(ang)*len*hh/w+sw*(5-t)*.3,f=b-Math.cos(ang)*len;c.strokeStyle=dk?'#241a14':'#5a4030';c.lineCap='round';c.lineWidth=t*1.25*u;c.beginPath();c.moveTo(X(a),Y(b));c.lineTo(X(e),Y(f));c.stroke();
-  if(t>1){branch(e,f,len*.76,ang-.55,t-1);branch(e,f,len*.76,ang+.48,t-1)}
-  else if(white)ball(e,f,1.3*u,'#fff');else for(let j=0;j<6;j++){const n=Math.round(a*997+len*313+ang*71)+j;ball(e+(rn(n)-.5)*.07,f+(rn(n+1)-.5)*.07,(1.6+rn(n+2)*2)*u,q===1&&!v?['#ffd3e4','#ffacc9','#fff0f5'][j%3]:leaf[j%3])}};
- branch(.5,.9,.13,0,5);
- // lavičky
- for(const a of[.19,.66]){shadow(a+.075,.945,.09);
-  for(const d of[.012,.132]){rect(a+d,.83,.008,.11,'#1e2226');rect(a+d-.006,.93,.022,.008,'#1e2226')}
-  for(const[b,t]of[[.838,.016],[.861,.016],[.897,.022]]){rect(a,b,.152,t,dk?'#4d3320':'#9a6a3c');rect(a,b,.152,.004,white?'#fff':'#ffffff44')}}
- // pouliční lampy
- for(const a of[.09,.91]){shadow(a,.94,.035);rect(a-.005,.55,.01,.39,'#20252b');rect(a-.012,.9,.024,.04,'#20252b');rect(a-.016,.545,.032,.008,'#20252b');
-  poly(light<.6||storm?'#ffe9a0':'#cfdbe0',[[a-.018,.51],[a+.018,.51],[a+.011,.545],[a-.011,.545]]);poly('#20252b',[[a-.022,.51],[a,.485],[a+.022,.51]]);
-  if(light<.6||storm){const gl=c.createRadialGradient(X(a),Y(.53),1,X(a),Y(.53),32*u);gl.addColorStop(0,'#ffe29aaa');gl.addColorStop(1,'#ffe29a00');c.fillStyle=gl;c.fillRect(x,y,w,hh)}}
- if(light<1){c.fillStyle=`rgba(5,10,35,${(1-light)*.18})`;c.fillRect(x,y,w,hh)}
- // počasí
- if(snow)for(let i=0;i<110;i++)ball((rn(i)+Math.sin(now+i)*.015+1)%1,(rn(i+50)+now*(.05+rn(i+9)*.07))%1,.6+rn(i+3)*1.6,'#ffffffdd');
- if(rain){c.strokeStyle='#d5e6ff88';c.lineWidth=1;for(let i=0;i<110;i++){const a=X((rn(i)+now*.05*wind)%1),b=Y((rn(i+50)+now*(.8+rn(i)*.4))%1);c.beginPath();c.moveTo(a,b);c.lineTo(a+wind*2,b+10);c.stroke()}}
- if(q===3||(q===1&&!v))for(let i=0;i<(q===3?22:10);i++){c.fillStyle=q===1?'#ffc1d9':i%2?'#d9822b':'#a8461d';c.beginPath();c.ellipse(X((rn(i)+now*.03*wind)%1),Y((rn(i+50)+now*.06+Math.sin(now*2+i)*.02)%1),2.8,1.4,now*3+i,0,7);c.fill()}
- if(storm&&now%5<.12){rect(0,0,1,1,'#ffffff55');c.strokeStyle='#fffbd0';c.lineWidth=2;c.beginPath();c.moveTo(X(.72),y);for(let i=1;i<=6;i++)c.lineTo(X(.72+(rn(i)-.5)*.07),Y(i*.08));c.stroke()}
- if(heat&&!dk){rect(0,0,1,1,'#ffb3471a');c.strokeStyle='#ffffff44';c.lineWidth=1.5;for(let i=0;i<4;i++){c.beginPath();for(let a=0;a<=w;a+=6)c.lineTo(x+a,Y(.82+i*.04)+Math.sin(a*.09+now*5+i)*1.6);c.stroke()}}
- c.restore();
-}
-// okno ve zdi: hloubka, parapet, odlesk skla
-function windowAt(c,x,y,w,hh,vw=w,vh=hh){
- c.fillStyle='#6b2f22';c.fillRect(x-9,y-9,w+18,hh+16);c.fillStyle='#f4efe6';c.fillRect(x-5,y-5,w+10,hh+10);
- c.save();c.beginPath();c.rect(x,y,w,hh);c.clip();view(c,x-(vw-w)/2,y-(vh-hh)*.55,vw,vh);
- c.fillStyle='#ffffff1c';c.beginPath();c.moveTo(x+w*.12,y);c.lineTo(x+w*.3,y);c.lineTo(x+w*.05,y+hh);c.lineTo(x-w*.13,y+hh);c.fill();
- c.fillStyle='#00000040';c.fillRect(x,y,w,5);c.fillRect(x,y,4,hh);c.restore();
- c.fillStyle='#e9e1d2';c.fillRect(x-12,y+hh+4,w+24,8);c.fillStyle='#00000040';c.fillRect(x-12,y+hh+12,w+24,4);
-}
-// zimní výzdoba: girlanda se světýlky a stromeček
-function xmas(c,W,treeX,floor,size){
- if(weather().season!==0)return;
- const dot_=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()},cols=['#ff4b4b','#ffd23f','#4bd964','#4bb4ff'];
- const yy=x=>3+Math.abs(Math.sin(x/W*Math.PI*4))*18;
- c.strokeStyle='#1f5c32';c.lineWidth=7;c.beginPath();for(let x=0;x<=W;x+=6)c.lineTo(x,yy(x));c.stroke();
- for(let i=0,x=8;x<W;x+=17,i++){const on=(i+(now*2|0))%3;if(on){c.globalAlpha=.3;dot_(x,yy(x)+6,8,cols[i%4]);c.globalAlpha=1}dot_(x,yy(x)+6,3.5,on?cols[i%4]:'#776')}
- const S=size,Yt=t=>floor-S*t,half=t=>S*.43*Math.max(0,1-(t-.08)/.88);
- c.fillStyle='#5a3a22';c.fillRect(treeX-S*.06,floor-S*.14,S*.12,S*.14);
- for(const[b,t,r]of[[.1,.46,.43],[.28,.62,.36],[.45,.77,.28],[.6,.96,.21]]){c.fillStyle='#1f6b36';c.beginPath();c.moveTo(treeX-S*r,Yt(b));
-  for(let j=1;j<8;j++)c.lineTo(treeX-S*r+S*r*2*j/8,Yt(b)+(j%2?S*.025:-S*.004));c.lineTo(treeX+S*r,Yt(b));c.lineTo(treeX,Yt(t));c.fill()}
- // řetězy, ozdoby a světýlka rovnoměrně v řadách po celé šířce
- [.17,.31,.45,.59,.72].forEach((t,row)=>{
-  const hw=half(t)*.92,sag=S*.055,pt=a=>[treeX-hw+2*hw*a,Yt(t)+Math.sin(a*Math.PI)*sag-(a-.5)*S*.05*(row%2?1:-1)];
-  c.strokeStyle=row%2?'#e8e8f0':'#ffd23f';c.lineWidth=Math.max(1.5,S*.014);c.beginPath();for(let a=0;a<=1.001;a+=.05)c.lineTo(...pt(a));c.stroke();
-  const n=Math.max(2,5-row);
-  for(let j=0;j<n;j++){const[x,y]=pt((j+.5)/n),col=['#e63946','#2a7fde','#ffc83d','#c65bd0'][(j+row)%4],r=S*.028;
-   dot_(x,y+r*1.3,r,col);dot_(x-r*.35,y+r,r*.3,'#ffffffbb')}
-  for(let j=0;j<=n;j++){const[x,y]=pt(j/n),k=j+row+(now*2|0),col=cols[k%4];
-   const lr=Math.max(2,S*.016);if(k%3){c.globalAlpha=.3;dot_(x,y-S*.012,lr*2.3,col);c.globalAlpha=1}dot_(x,y-S*.012,Math.max(2,S*.016),k%3?col:'#fff8d0')}
- });
- c.fillStyle='#ffd23f';c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-1.571,r=size*(i%2?.035:.085);c.lineTo(treeX+Math.cos(a)*r,floor-size+Math.sin(a)*r)}c.fill();
-}
-function wall(c,W,hh){
- c.fillStyle='#d9b99b';c.fillRect(0,0,W,hh);
- for(let r=0,y=0;y<hh;r++,y+=16)for(let x=r%2?-20:0,i=0;x<W;x+=40,i++){c.fillStyle=['#b4553c','#a94a34','#bd6045'][(r+i*2)%3];c.fillRect(x+1,y+1,38,14)}
-}
-function room(W,H2,floor,tx,tw,open){
- // cihlová zeď
- o.fillStyle='#d9b99b';o.fillRect(0,0,W,floor);
- for(let r=0,y=0;y<floor;r++,y+=18)for(let x=r%2?-22:0;x<W;x+=44){o.fillStyle=['#b4553c','#a94a34','#bd6045'][(r*7+(x+22)/44*3|0)%3];o.fillRect(x+1,y+1,42,Math.min(16,floor-y-1))}
- o.fillStyle='#b98550';o.fillRect(0,floor,W,H2-floor);o.strokeStyle='#8a5f36';o.lineWidth=2;for(let x=0;x<W;x+=40){o.beginPath();o.moveTo(x,floor);o.lineTo(x-14,H2);o.stroke()}
- // věšáky se všemi střihy a barvami včetně superhrdinské
- const ry=Math.max(54,H2*.12),gap=(W-30)/7,m=Math.min(1,H2/500);
- rr(10,ry,W-20,6,3,'#777');
- [...COLORS,['hero','#2a7fde']].forEach((c,i)=>{const x=15+gap*(i+.5),w=[8,11,14][i%3]*m,y=ry+14;o.save();o.translate(x,ry+4);o.scale(1.22,1.22);o.translate(-x,-ry-4);
-  o.strokeStyle=INK;o.lineWidth=2;o.beginPath();o.moveTo(x,ry+4);o.lineTo(x,y);o.moveTo(x-w-5,y+5);o.lineTo(x,y);o.lineTo(x+w+5,y+5);o.stroke();
-  for(const d of[-1,1]){rr(x+d*(w+4)-3,y+5,6,30*m,3,c[1]);rr(x+d*w*.5-w*.45,y+32*m,w*.9,30*m,3,c[1])}
-  rr(x-w,y+5,2*w,34*m,5,c[1]);if(c[0]==='hero')rr(x-w,y+30*m,2*w,9*m,2,'#e63946');o.restore()});
- // police s helmami
- const hy=ry+115*m,hr=Math.min(17,W/22)*m;
- COLORS.forEach((c,i)=>{const x=W*.06+i*(W*.6/5.4)+hr/2;shape(c[1],()=>{o.arc(x,hy,hr,Math.PI,0);o.closePath()});rr(x-hr*.7,hy-hr*.55,hr*1.4,hr*.45,3,'#bde8ff')});
- rr(8,hy+1,W*.66,7,2,'#7a4f2a');
- // okno uprostřed zdi a plakát vedle
- const top=hy+22,ph=Math.min(120,H2*.24),wx=W*.37,ww=W*.28,wh=ph*1.18;
- windowAt(o,wx+9,top+6,ww-18,wh-14,ww*2.1,wh*1.15);
- const px=W*.035,pw=W*.31;rr(px,top,pw,ph,4,'#fff3c4');
- o.fillStyle='#b3261e';o.textAlign='center';o.font=`bold ${Math.round(Math.min(15,pw/8))}px system-ui`;o.fillText('Pojď si zalétat',px+pw/2,top+19,pw-8);
- o.fillStyle='#9fd8f2';o.fillRect(px+6,top+27,pw-12,ph-33);
- const keep=V;V={color:'#2fae60',fit:FITS[1],skin:'#f1bd91',hair:'#4a2c1a',shirt:'#9ad1d4',dress:1,zip:1,helm:1,strap:1};
- const pk=Math.min((pw-12)/190,(ph-34)/120),ks=s;s={h:2.45,t:0,th:0,wind:0,lost:false};
- o.save();o.translate(px+pw/2-6*pk,top+27+(ph-33)/2+4*pk);o.scale(pk,pk);side(0,0);o.restore();s=ks;V=keep;o.textAlign='left';
- // dveře do tunelu
- const dh=Math.min(235,H2*.52);rr(tx-6,floor-dh-6,tw+12,dh+6,6,'#6b4423');
- if(open)rr(tx,floor-dh,tw,dh,3,'#102f3f');else{rr(tx,floor-dh,tw,dh,3,'#8fa9b5');rr(tx+tw*.2,floor-dh+18,tw*.6,dh*.3,tw*.3,'#cdeefb');circ(tx+tw*.15,floor-dh*.45,5,'#ffc83d')}
- rr(tx+tw*.1,floor-dh-28,tw*.8,20,4,'#ffc83d');o.fillStyle=INK;o.font='bold 12px system-ui';o.textAlign='center';o.fillText('TUNEL',tx+tw/2,floor-dh-14);o.textAlign='left';
- // teplé světlo ze dvou lamp
- for(const lx of[W*.25,W*.75]){const gl=o.createRadialGradient(lx,0,5,lx,0,H2*.75);gl.addColorStop(0,'rgba(255,214,140,.42)');gl.addColorStop(1,'rgba(255,214,140,0)');o.fillStyle=gl;o.fillRect(0,0,W,H2);rr(lx-20,-6,40,16,8,'#ffc83d')}
- const ts=Math.max(120,floor+28-(Math.max(54,H2*.12)+115*Math.min(1,H2/500)+22+Math.min(120,H2*.24)));xmas(o,W,ts*.43+2,floor+10,ts);
-}
-function size(cn,w,hh){w=Math.round(w);hh=Math.round(hh);
- if(cn.width!==w||cn.height!==hh){cn.width=w;cn.height=hh}else{const q=cn.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,hh)}}
-// chůze z boku (dir 1 = doprava, -1 = doleva)
-function walker(x,y,k,dir){
- const on=V.dress>=.5,f=on?(V.fit[1]<1?.85:V.fit[1]>1?1.22:1):1,shirt=on?V.color:V.coat&&V.wear&&V.wear.type!=='tank'?V.wear.color:V.coat&&V.wear?V.skin:V.shirt,legs=on?V.color:V.coat&&V.wear&&V.wear.overall?V.wear.color:'#4f6fa8',sw=Math.sin(now*8*(V.pace??1))*(V.pace===0?0:1),wr=V.coat&&!on?V.wear:null;
- o.save();o.translate(x,y);o.scale(dir*k,k);o.lineCap=o.lineJoin='round';
- const leg=d=>{const a=sw*d*.45,kx=Math.sin(a)*34,ky=-72+Math.cos(a)*34,b=a-(sw*d<0?.5:.1),fx=kx+Math.sin(b)*32,fy=ky+Math.cos(b)*32;tube([[0,-74],[kx,ky],[fx,fy]],17*f,legs);rr(fx-9,fy-4,28,13,6,'#555')};
- const arm=d=>{const a=-sw*d*.55,ex=Math.sin(a)*30,ey=-128+Math.cos(a)*30,hx=ex+Math.sin(a+.35)*27,hy=ey+Math.cos(a+.35)*27;tube([[0,-128],[ex,ey],[hx,hy]],14*f,shirt);circ(hx,hy,8,V.skin)};
- arm(-1);leg(-1);
- tube([[0,-126],[0,-80]],36*f,shirt);if(wr)wearBody(wr,.7);
- if(on&&V.hero){rr(-19*f,-88,38*f,22,8,'#e63946');rr(-19*f,-91,38*f,8,3,'#ffc83d')}
- leg(1);
- if(V.girl)tube([[-16,-178],[-30,-158+sw*3],[-32,-140]],15,V.hair);
- circ(0,-168,28,V.skin);
- shape(V.hair,()=>{o.arc(-2,-171,29,Math.PI*.7,Math.PI*1.8);o.closePath()});
- circ(14,-171,3,INK);o.strokeStyle=INK;o.lineWidth=3;o.beginPath();o.arc(14,-157,7,.3,2.3);o.stroke();
- if(V.helm>=1){shape(V.color,()=>{o.arc(-1,-174,34,Math.PI*.8,Math.PI*1.98);o.closePath()});rr(6,-179,28,14,6,'#bde8ff99');o.lineWidth=4;o.strokeStyle=INK;o.beginPath();o.moveTo(-14,-164);o.quadraticCurveTo(-4,-138,14,-144);o.stroke()}
- if(wr)wearTop(wr,26);arm(1);o.restore();
-}
 function scene(){
- const W=cv.clientWidth,H2=cv.clientHeight,d=Math.min(2,devicePixelRatio||1),e=now-t0;
- size(cv,W*d,H2*d);o.setTransform(d,0,0,d,0,0);
- const floor=H2-$('act').offsetHeight-74,k=sceneK(W,floor+28);
- o.fillStyle='#b98550';o.fillRect(0,0,W,H2);
- const tx=W*.67,tw=W*.3;
- room(W,floor+28,floor,tx,tw,mode==='enter'||(mode==='back'&&e<2));
+ const W=cv.clientWidth,H2=cv.clientHeight,d=devicePixelRatio||1,e=now-t0;
+ cv.width=W*d;cv.height=H2*d;o.setTransform(d,0,0,d,0,0);
+ const floor=H2-28,k=sceneK(W,H2);
+ o.fillStyle='#bfe3f2';o.fillRect(0,0,W,H2);o.fillStyle='#e9c99a';o.fillRect(0,floor,W,28);
+ const tx=W*.66,tw=W*.32;
+ rr(tx,20,tw,floor-20,14,'#e8f8ff');rr(tx-6,8,tw+12,22,8,'#8a9ea8');rr(tx-6,floor-16,tw+12,22,8,'#8a9ea8');
+ rr(tx+tw*.22,floor-Math.min(150,H2*.5),tw*.56,Math.min(150,H2*.5)-16,20,mode==='enter'?'#173a4a':'#cdeefb');
  let x=W*.32,walk=0,y=floor,cheer=false,sz=1;
  if(mode==='arrive'){x=-50+(W*.32+50)*Math.min(1,e/2);walk=1;if(e>2)intro()}
  if(mode==='dress'){V.dress=Math.min(1,e/2);V.zip=Math.max(0,Math.min(1,(e-2.3)/1.5));
-  if(e>4.3){go('wait');talk((V.hero?'„WAU!!! Modrá kombinéza a červené slipy! Jsem SUPERHRDINA!“ ':'')+'Zip je zapnutý. Teď helma.',[['Podat helmu',()=>{go('helmet');me(T2('Nasaď si helmu a zapni pásek.','Nasaďte si helmu a zapněte pásek.'))}]])}}
+  if(e>4.3){go('wait');talk((V.hero?'„WAU!!! Modrá kombinéza a červené slipy! Jsem SUPERHRDINA!“ ':'')+'Zip je zapnutý. Teď helma.',[['Podat helmu',()=>{go('helmet');talk(T2('Nasaď si helmu a zapni pásek.','Nasaďte si helmu a zapněte pásek.'))}]])}}
  if(mode==='helmet'){V.helm=Math.min(1,e/1.6);V.strap=Math.max(0,Math.min(1,(e-1.9)/1.2));
-  if(e>3.6){go('joy');talk(V.teen?`„Hustý! Tak jdeme na to, ne?“`:V.child?`„JÁ BUDU LÉTAT! JÁ BUDU LÉTAT! JÁ BUDU LÉTAT!“`:`„Sedí to skvěle. Už se nemůžu dočkat!“`,[['Vstup do tunelu',()=>{go('enter');me(T2('Pojď dovnitř!','Pojďte dovnitř.'))}]])}}
- if(mode==='joy'&&V.child&&!V.teen){y-=Math.abs(Math.sin(e*6))*40*k;cheer=true;o.fillStyle='#b3261e';o.font='bold 20px system-ui';o.textAlign='center';}
+  if(e>3.6){go('joy');talk(V.child?`${V.name}: „JÁ BUDU LÉTAT! JÁ BUDU LÉTAT! JÁ BUDU LÉTAT!“`:`${V.name}: „Sedí to skvěle. Už se nemůžu dočkat!“`,[['Vstup do tunelu',()=>{go('enter');talk(T2('Pojď dovnitř!','Pojďte dovnitř.'))}]])}}
+ if(mode==='joy'&&V.child){y-=Math.abs(Math.sin(e*6))*40*k;cheer=true;o.fillStyle='#b3261e';o.font='bold 20px system-ui';o.textAlign='center';}
  if(mode==='enter'){const q=Math.min(1,e/2.5);x=W*.32+(tx+tw/2-W*.32)*q;walk=q<1;sz=1-q*.35;y-=q*14;if(e>3)return fly()}
- if(mode==='back'){const q=Math.min(1,e/2);x=tx+tw/2+(W*.32-tx-tw/2)*q;walk=q<1?-1:0;if(e>2.2)takeHelm()}
+ if(mode==='back'){const q=Math.min(1,e/2);x=tx+tw/2+(W*.32-tx-tw/2)*q;walk=q<1;if(e>2.2)takeHelm()}
  if(mode==='unhelm'){V.strap=Math.max(0,1-e);V.helm=e<1.2?1:Math.max(0,1-(e-1.2)/1.2);if(e>2.6)takeSuit()}
  if(mode==='undress'){V.zip=Math.max(0,1-e/1.5);V.dress=e<1.7?1:Math.max(0,1-(e-1.7)/1.8);if(e>3.8)thanks()}
  if(mode==='pay'&&e>2.5){go('leave')}
- if(mode==='leave'){const q=e/3;x=W*.32-(W*.32+90)*q;walk=-1;if(q>1)return next()}
+ if(mode==='leave'){const q=e/3;x=W*.32-(W*.32+90)*q;walk=1;if(q>1)return visitor()}
  person(x,y,k*sz,walk,cheer);
- tag(o,6,6);
  if(mode==='pay'){const q=Math.min(1,e/1.8),bx=x+30+q*W*.2,by=floor-90*k+q*60;rr(bx,by,64,32,5,'#8fd694');o.fillStyle=INK;o.font='bold 15px system-ui';o.textAlign='center';o.fillText(price()+' Kč',bx+32,by+21);o.textAlign='left'}
- const wl=waveLine();if(wl){V.wl=wl;V.wlt=now+2.8}
- if(!bub&&V.wlt>now&&mode!=='enter'&&mode!=='arrive')bubble(o,V.wl,x+45*k,y-150*k,Math.min(190,W-x-45*k-8),1);
- if(mine)bubble(o,mine,16,floor+36,Math.min(260,W-32),1,'#bfe4ff');
  if(bub&&mode!=='arrive'&&mode!=='enter')bubble(o,bub,x+45*k,y-150*k,Math.min(190,W-x-45*k-8),1);
 }
 let last=0;
-// ---------- dny a ukládání ----------
-const KEY='vetrny-tunel-dny',OPEN=360,CLOSE=1200;
-let st={day:0,min:OPEN,done:0,pts:0,kc:0,log:[],end:null},canSave=true;
-try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.log))st={...st,...v}}catch(e){canSave=false}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st));canSave=true}catch(e){canSave=false}}
-save();
-const dateOf=d=>new Date(2027,0,1+d).toLocaleDateString('cs-CZ');
-const row=r=>`${dateOf(r.day)}\nLetci: ${r.done} · Body: ${r.pts} · Vydělano: ${r.kc} Kč`;
-function record(){
- st.done++;st.pts+=s.score;st.kc+=price();cash=st.kc;
- save();
-}
-// ve 20:00 se zavírá: rozlétaný letec dolétá, další už nepřijde
-function endDay(){st.end={day:st.day,done:st.done,pts:st.pts,kc:st.kc};st.log.push(st.end);st.day++;st.done=st.pts=st.kc=0;st.min=OPEN;save()}
-function next(){if(!st.end&&st.min>=CLOSE)endDay();st.end?summary():visitor()}
-function clock(){const m=Math.floor(st.min);return `${m/60|0}:${String(m%60).padStart(2,'0')}`}
-function tag(c,x,y){c.font='bold 13px system-ui';c.textAlign='left';c.fillStyle='#000b';c.fillRect(x,y,88,40);c.fillStyle='#fff';c.fillText('🕒 '+clock(),x+5,y+16);c.font='12px system-ui';c.fillText(dateOf(st.day),x+5,y+33)}
-function panel(title,btns){$('sc').className='menu score';sc(true);go('menu');$('say').style.fontSize='';talk(title,btns)}
-// shrnutí dne: stejná průhledná obrazovka s letcem jako pauza
-function summary(){
- go('sum');$('sc').className='menu';sc(true);$('say').hidden=true;$('act').innerHTML='';
- openPause();$('pz').className='day';$('ptxt').textContent=`🌙 Den skončil!\n${row(st.end)}`;
-}
-function score(){
- const today=`Dnes (rozehráno)\n${row(st)} `;
- panel(['🏆 SKÓRE',today,...st.log.slice().reverse().map(row)].join('\n\n')+(canSave?'':'\n\nPostup se v tomto prohlížeči nedaří ukládat.'),[['Zpět',toMenu]]);
-}
-const hasProgress=()=>st.day>0||st.min>OPEN||st.done>0||st.log.length>0;
-function newGame(){st={day:0,min:OPEN,done:0,pts:0,kc:0,log:[],end:null};cash=0;save();load()}
-function play(){count=st.done;next()}
-// načítací obrazovka s otáčejícím se letcem, pokaždé v jiné výstroji
-let lastColor;
-let after;
-const toMenu=()=>load(menu);
-function load(then=play){
- after=then;sc(true);
- let c;do c=pick(COLORS);while(c===lastColor);lastColor=c;
- const hero=Math.random()<.2;
- V={color:hero?COLORS[1][1]:c[1],hero,fit:pick(FITS),girl:Math.random()<.5,skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f'])};
- go('load');$('sc').className='menu';$('say').hidden=true;$('act').innerHTML='';
-}
-function loadScene(){
- const W=cv.clientWidth,H2=cv.clientHeight,d=Math.min(2,devicePixelRatio||1),e=now-t0;
- size(cv,W*d,H2*d);o.setTransform(d,0,0,d,0,0);
- const bg=o.createLinearGradient(0,0,0,H2);bg.addColorStop(0,'#071a26');bg.addColorStop(1,'#1c5670');o.fillStyle=bg;o.fillRect(0,0,W,H2);
- o.strokeStyle='#bef0ff55';o.lineWidth=2;for(let i=0;i<30;i++){const x=(i*71)%W,y=H2-(now*300+i*97)%(H2+40);o.beginPath();o.moveTo(x,y);o.lineTo(x,y+30);o.stroke()}
- const keep=s,k=Math.min(W/240,H2/360);s={h:now*2,t:now,th:0,wind:50,lost:false};
- o.save();o.translate(W/2,H2*.42+Math.sin(now*3)*8);o.scale(k,k);side(0,0);o.restore();s=keep;
- o.fillStyle='#fff';o.font='bold 24px system-ui';o.textAlign='left';o.fillText('Načítání'+'.'.repeat(1+(e*3|0)%3),W/2-55,H2*.42+110*k);
- if(e>(after===play?3:1.5))after();
-}
 function menu(){$('sc').className='menu';sc(true);go('menu');for(const n in keys)keys[n]=0;
- $('say').style.fontSize='';talk(`🌀 VĚTRNÝ TUNEL`,[['▶ Pokračovat',()=>load()],['✨ Nová hra',()=>hasProgress()?warnNew('⚠️ Opravdu začít novou hru?\n\nSmaže se veškerý dosavadní postup včetně historie ve skóre. Nejde to vrátit.',[['Smazat a začít',newGame],['Zpět',toMenu]]):newGame()],['🏆 Skóre',()=>load(score)],['Jak létat',()=>($('say').style.fontSize='15px',talk)('Vítr přidávej pomalu. ↓ Klesat = prohnuté, stabilní tělo. Prudké a opakované mačkání tě roztočí. Pak pusť vše a drž ↓.',[['Zpět',toMenu]])]]);$('act').children[0].disabled=!hasProgress()}
+ $('say').style.fontSize='';talk('🌀 VĚTRNÝ TUNEL',[['▶ Hrát',()=>{count=0;visitor()}],['Jak létat',()=>($('say').style.fontSize='15px',talk)('Vítr přidávej pomalu. ↓ Klesat = prohnuté, stabilní tělo. Prudké a opakované mačkání tě roztočí. Pak pusť vše a drž ↓.',[['Zpět',menu]])]])}
 const CAST=COLORS.slice(0,4).map((c,i)=>({color:c[1],fit:FITS[i%3],girl:i%2,skin:['#ffd7b5','#c98e62','#f1bd91','#8d5a3b'][i],hair:['#4a2c1a','#222222','#e0a830','#b5471f'][i],shirt:'#9ad1d4',dress:1,zip:1,helm:1,strap:1}));
-// upozornění na novou hru: letec v sit fly s výstražnou cedulí
-let WV,warnColor;
-function warnNew(text,btns){
- let col;do col=pick(COLORS)[1];while(col===warnColor);warnColor=col;
- WV={color:col,fit:pick(FITS),girl:Math.random()<.5,skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f'])};
- panel(text,btns);$('sc').className='menu score warn';
-}
-function warnFlyer(W,H2){
- const keep=[V,s],k=Math.min(W/230,H2*.36/200);V=WV;s={h:Math.PI/2,t:now,th:0,wind:50,lost:false};
- o.save();o.translate(W/2-22*k,H2*.25+Math.sin(now*3)*6);o.scale(k,k);side(2,0);
- const x=62,y=-40+Math.sin(now*31)*2;o.lineWidth=6;o.strokeStyle='#5a3a22';o.beginPath();o.moveTo(x,y+10);o.lineTo(x,y-26);o.stroke();
- shape('#ffd23f',()=>{o.moveTo(x,y-92);o.lineTo(x+38,y-26);o.lineTo(x-38,y-26);o.closePath()});
- o.fillStyle=INK;o.fillRect(x-4,y-70,8,24);circ(x,y-37,3.5,INK);circ(x,y,9,V.skin);
- o.restore();[V,s]=keep;
-}
 function menuScene(){
- const W=cv.clientWidth,H2=cv.clientHeight,d=Math.min(2,devicePixelRatio||1),keep=V;
- size(cv,W*d,H2*d);o.setTransform(d,0,0,d,0,0);o.fillStyle='#bfe3f2';o.fillRect(0,0,W,H2);
+ const W=cv.clientWidth,H2=cv.clientHeight,d=devicePixelRatio||1,keep=V;
+ cv.width=W*d;cv.height=H2*d;o.setTransform(d,0,0,d,0,0);o.fillStyle='#bfe3f2';o.fillRect(0,0,W,H2);
  rr(12,14,W-24,H2-28,24,'#e8f8ff');
  o.lineWidth=2;o.strokeStyle='#7fc4e0';for(let i=0;i<24;i++){const x=30+(i*67)%(W-60),y=H2-30-(now*190+i*91)%(H2-80);o.beginPath();o.moveTo(x,y);o.lineTo(x,y+22);o.stroke()}
-if($('sc').className.includes('warn'))return warnFlyer(W,H2);
  CAST.forEach((c,i)=>{V=c;const k=Math.min(W/600,H2/800);o.save();o.translate(W*(i%2?.7:.3)+Math.sin(now+i*2)*14,H2*(.16+i*.22)+Math.sin(now*1.7+i)*12);o.rotate((i%2?-1:1)*(Math.PI/2+Math.sin(now*.8+i)*.3));person(0,105*k,k,0,false,{arm:2.3,leg:.45});o.restore()});
  V=keep;
 }
-let saved=0;addEventListener('pagehide',save);
-// ---------- pauza ----------
-let paused=false,pt=0,pose=0,poseT=0,PV;
-function openPause(){
- $('pz').className='';$('ptxt').textContent='';
- paused=true;for(const n in keys)keys[n]=0;
- const last=PV&&PV.color;let col;do col=pick(COLORS)[1];while(col===last);
- PV={color:col,fit:pick(FITS),girl:Math.random()<.5,skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f']),shirt:'#9ad1d4',dress:1,zip:1,helm:1,strap:1,hero:Math.random()<.2};
- pose=(pose+1+(Math.random()*5|0))%6;$('reset').disabled=mode==='pay'||mode==='leave';$('pz').hidden=false;
-}
-function closePause(){paused=false;$('pz').hidden=true}
-function pauseScene(){
- const cn=$('pc'),W=cn.clientWidth,H2=cn.clientHeight,d=Math.min(2,devicePixelRatio||1),keep=[V,s,o],t=pt;
- size(cn,W*d,H2*d);o=cn.getContext('2d');o.setTransform(d,0,0,d,0,0);
- V=PV;const k=Math.min(W/300,H2/300),a=Math.sin(t*4);
- o.translate(W/2,H2/2+Math.sin(t*3)*6);o.scale(k,k);
- if(pose===5){o.scale(1.15,1.15);person(0,105,1,0,false,{arm:2.1+Math.sin(t*9)*.04,leg:.5})} // pohled zdola
- else{
-  // 0 břicho čelem, 1 záda čelem, 2 otáčení, 3 sit fly, 4 head down
-  s={h:[Math.PI,Math.PI,t*2,2.2,2.2][pose],t,th:0,wind:50,lost:false};o.scale(1.3,1.3);side([0,1,0,2,3][pose],0);
- }
- [V,s,o]=keep;
-}
-$('nextday').onclick=()=>{closePause();st.end=null;save();play()};
-$('daymenu').onclick=()=>{closePause();st.end=null;save();toMenu()};
-$('ham').onclick=$('ham2').onclick=openPause;$('back').onclick=closePause;
-$('reset').onclick=()=>{closePause();if(mode==='fly')return reset();V.dress=V.zip=V.helm=V.strap=0;V.coat=1;sc(true);go('arrive');talk('Začínáme znovu…')};
-$('home').onclick=()=>{closePause();save();toMenu()};
+$('home').onclick=menu;
 function loop(ms){
- const dt=Math.min(.05,(ms-last)/1000);last=ms;
- if(paused){pt+=dt;pauseScene();requestAnimationFrame(loop);return}
- now+=dt;
- if(mode!=='menu'&&mode!=='load'){st.min+=dt*15/60;saved+=dt;if(saved>3){saved=0;save()}}
+ const dt=Math.min(.05,(ms-last)/1000);last=ms;now+=dt;
  if(mode==='fly'){const done=s.n>=10;if(done)ending(dt);if(mode==='fly'){step(dt);comment(dt);s.mt-=dt;spin+=s.wind*dt*.4;for(const q of streaks){q.y+=s.wind*dt*.25;if(q.y>H){q.y=0;q.x=Math.random()*2-1}}draw()}}
- else if(mode==='menu')menuScene();else if(mode==='load')loadScene();else scene();
+ else if(mode==='menu')menuScene();else scene();
  requestAnimationFrame(loop)}
 menu();requestAnimationFrame(loop);
 </script></body></html>
