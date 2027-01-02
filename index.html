@@ -2,27 +2,29 @@
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Větrný tunel – hra je ve vývoji</title>
-<meta name="claude:search" content="Stránka s oznámením, že hra Větrný tunel je ještě ve vývoji. Letec na břiše drží přetržený kabel, pod ním je omluva česky a anglicky s vlaječkami.">
+<meta name="claude:search" content="Stránka s oznámením, že hra Větrný tunel je ještě ve vývoji. Letec na břiše drží přetržený kabel, pod ním je omluva česky, anglicky a německy s vlaječkami.">
 <style>
 :root{color-scheme:light;--bg:#bfe3f2;--tun:#e8f8ff;--air:#7fc4e0;box-sizing:border-box;height:100%;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08151c;--tun:#153848;--air:#3f7f99}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100%;background:var(--bg);color:#10262f;font:16px/1.35 system-ui,sans-serif}
-main{min-height:100%;max-width:520px;margin:auto;padding:12px;display:flex;flex-direction:column}
-#tunel{flex:1;display:flex;flex-direction:column;gap:12px;padding:16px;border:3px solid #141414;border-radius:24px;background:var(--tun);position:relative;overflow:hidden}
+body{display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column}
+#tunel{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));grid-template-rows:1fr;gap:12px;padding:16px;background:var(--tun);position:relative;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%}
-#letec{position:relative;flex:1;min-height:240px}
+#letec{grid-column:1/-1;position:relative;min-height:240px}
 section{position:relative;display:flex;gap:12px;align-items:center;background:#fffd;border:3px solid #141414;border-radius:14px;padding:14px}
-section:last-child{background:#ffe29aee}
 svg{flex:0 0 48px;width:48px;height:32px;border:2px solid #141414;border-radius:4px}
 h1,h2,p{margin:0}h1,h2{font-size:19px;line-height:1.25}
 </style></head><body><main><div id="tunel">
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="letec"><canvas id="c" role="img" aria-label="Letec na břiše drží přetržený kabel"></canvas></div>
 <section lang="cs"><svg viewBox="0 0 6 4" role="img" aria-label="Česká vlajka"><path fill="#fff" d="M0 0H6V2H0z"/><path fill="#d7141a" d="M0 2H6V4H0z"/><path fill="#11457e" d="M0 0 3 2 0 4z"/></svg>
-<div><h1>Omlouvám se, hra je ještě ve vývoji.</h1><p>Zkus to prosím později.</p></div></section>
+<div><h1>Omlouváme se, hra je v současné době ve vývoji.</h1><p>Děkujeme za trpělivost a pochopení. Navštivte nás prosím později.</p></div></section>
 <section lang="en"><svg viewBox="0 0 60 40" preserveAspectRatio="none" role="img" aria-label="British flag"><path fill="#012169" d="M0 0H60V40H0z"/><path stroke="#fff" stroke-width="8" d="M0 0 60 40M60 0 0 40"/><path stroke="#c8102e" stroke-width="3" d="M0 0 60 40M60 0 0 40"/><path stroke="#fff" stroke-width="13" d="M30 0V40M0 20H60"/><path stroke="#c8102e" stroke-width="8" d="M30 0V40M0 20H60"/></svg>
-<div><h2>Sorry, the game is still in development.</h2><p>Please try again later.</p></div></section>
+<div><h2>We apologise, the game is currently under development.</h2><p>Thank you for your patience and understanding. Please visit us again later.</p></div></section>
+<section lang="de"><svg viewBox="0 0 5 3" preserveAspectRatio="none" role="img" aria-label="Deutsche Flagge"><path fill="#000" d="M0 0H5V1H0z"/><path fill="#d00" d="M0 1H5V2H0z"/><path fill="#ffce00" d="M0 2H5V3H0z"/></svg>
+<div><h2>Wir bitten um Entschuldigung, das Spiel befindet sich derzeit in der Entwicklung.</h2><p>Vielen Dank für Ihre Geduld und Ihr Verständnis. Bitte besuchen Sie uns später wieder.</p></div></section>
 </div></main>
 <script>
 const INK='#141414',pick=a=>a[Math.random()*a.length|0];
