@@ -1,341 +1,44 @@
 <!doctype html>
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Větrný tunel</title>
-<meta name="claude:search" content="Simulátor indoor skydivingu ve větrném tunelu s fyzikou odporu vzduchu. Hráč řídí rychlost proudu a polohu těla, visí v kruzích a plní úkoly. Boční pohled na skleněný tunel a půdorys.">
+<title>Větrný tunel – hra je ve vývoji</title>
+<meta name="claude:search" content="Stránka s oznámením, že hra Větrný tunel je ještě ve vývoji. Letec na břiše drží přetržený kabel, pod ním je omluva česky, anglicky a německy s vlaječkami.">
 <style>
-:root{color-scheme:light;--bg:#dfe7ea;--fg:#10262f;--panel:#fff;--line:#a9bec7;--suit:#e4572e;--ok:#0b7d61;--a:#f2b705;box-sizing:border-box;height:100%;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08151c;--fg:#e3f0f4;--panel:#132832;--line:#2d4b59;--suit:#ff7a4d;--ok:#45e0b2}}
+:root{color-scheme:light;--bg:#bfe3f2;--tun:#e8f8ff;--air:#7fc4e0;box-sizing:border-box;height:100%;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08151c;--tun:#153848;--air:#3f7f99}}
 *{box-sizing:border-box}
-body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:13px/1.3 system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-main{height:100%;max-width:520px;margin:auto;padding:6px;display:flex;flex-direction:column;gap:6px}
-header{display:flex;gap:8px;align-items:center}#task{flex:1;font-weight:700;color:var(--ok)}
-#view{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
-#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
-#stats div{background:var(--panel);border-radius:8px;padding:3px}#stats b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
-.row{display:flex;gap:6px;align-items:center}.row>*{flex:1;min-width:0}
-input[type=range]{accent-color:var(--a);height:28px}
-select,button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px}
-button{touch-action:none;font-weight:600}button:active,button.on{background:var(--a);color:#10262f}
-#pads{display:grid;grid-template-columns:repeat(3,1fr) 1.25fr;grid-auto-rows:44px;gap:5px}
-#pads .up{grid-column:4;grid-row:1}#pads .dn{grid-column:4;grid-row:2}
-#sc{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 6px) 6px calc(env(safe-area-inset-bottom,0px) + 6px);max-width:520px;margin:auto}
-#sc[hidden]{display:none}#cv{position:relative;inset:auto;flex:1;min-height:0;width:100%}
-#say{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px;font-size:15px;min-height:62px}
-#act{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#act button,#act select{padding:11px;flex:1}
-#act .sw{flex:0 0 40px;height:40px;border:3px solid var(--line);border-radius:50%}#act .sw.on{border-color:var(--fg);outline:3px solid var(--a)}
-#mass,#suit{display:none}
-#sc.menu.score #say{top:36px;bottom:170px;overflow:auto;white-space:pre-line;font-size:14px;font-weight:600}
-#sc.menu.score #act{top:auto;bottom:36px}
-#sc.menu #act button:disabled{background:#9aa4a899;color:#59646a;border-color:#6b757a}
-#pads button,header button,#act button:not(.sw),select{background:color-mix(in srgb,var(--panel) 35%,transparent)}
-#pads button.on,button:active{background:var(--a)}
-#sc.menu #say,#sc.menu #act{position:absolute;left:36px;right:36px;text-align:center}
-#sc.menu #say{top:36%;font-size:22px;font-weight:800;border:3px solid #141414;background:#fffd;color:#10262f}
-#sc.menu #act{top:54%;flex-direction:column}#sc.menu #act button{background:#ffc83d99;color:#141414;border:3px solid #141414;font-size:17px;flex:none}
-header #task{background:#ffc83d55;border:2px solid #ffc83d;border-radius:20px;padding:7px 12px;color:var(--fg)}
-header button.ham,#sc button.ham{background:#ffc83d99;color:#141414;border:3px solid #141414;font-size:20px;line-height:1;padding:7px 11px;border-radius:10px}
-#ham2{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px}#sc.menu #ham2{display:none}
-#pz{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:24px;background:rgba(10,30,45,.62)}#pz[hidden]{display:none}
-#pbox{background:#fffc;border:3px solid #141414;border-radius:14px;height:48%;max-width:440px;width:100%;margin:auto auto 8px}#pc{position:static;display:block;width:100%;height:100%}
-#pz button{width:100%;max-width:440px;margin:0 auto;background:#ffc83d99;color:#141414;border:3px solid #141414;font-size:17px;padding:11px}
-#pz #back{max-width:180px;font-size:14px;padding:7px;margin-bottom:auto}
-#pz button:disabled{background:#9aa4a899;color:#59646a}
-main{position:relative;padding:0}#view{position:absolute;inset:0}canvas#c{border-radius:0}
-main header{position:absolute;z-index:2;left:6px;right:6px;top:6px}header #task{background:#ffc83dbb;color:#141414;font-size:13px}
-#ctl{position:absolute;z-index:2;left:6px;right:6px;bottom:6px;display:flex;flex-direction:column;gap:4px}
-#stats{font-size:11px;line-height:1.1}#stats div{background:#ffc83d88;color:#141414;padding:2px}#stats b{font-size:14px}
-#ctl label.row{background:#ffc83d88;color:#141414;border-radius:10px;padding:0 8px;font-size:12px}
-#ctl select,#ctl #pads button{background:#ffc83d88;color:#141414;border:2px solid #141414}
-#ctl #pads button.on{background:#ffc83d}#pads{grid-template-columns:repeat(3,1fr) 8px 1.2fr;grid-auto-rows:40px;font-size:12px}#pads .up,#pads .dn{grid-column:5}#pads [data-k="q"]{grid-column:1}
-#sc:not(.menu) #act{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
-#sc:not(.menu) #act button:not(.sw),#sc:not(.menu) #act select{background:#ffc83dbb;color:#141414;border:3px solid #141414;font-weight:700}
-#pbox{display:flex;flex-direction:column}#pc{flex:1;min-height:0}#ptxt{white-space:pre-line;text-align:center;color:#10262f;font-weight:700;font-size:16px;padding:10px 8px 0}#ptxt:empty{display:none}
-#pz.day #pbox{height:62%}#pz.day #home,#pz.day #reset,#pz.day #back,#pz:not(.day) #nextday,#pz:not(.day) #daymenu{display:none}#pz #daymenu{margin-bottom:auto}
-#sc.menu.score.warn #say{top:44%;font-size:21px;line-height:1.35;font-weight:800;text-align:center}
-/* iPhone: výška podle skutečně viditelné plochy, tlačítka hned pod textem */
-#sc{bottom:auto;height:100vh;height:100dvh;box-sizing:border-box}
-#sc.menu.score{justify-content:center}
-#sc.menu.score #cv{position:absolute;left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
-#sc.menu.score #say,#sc.menu.score #act{position:relative;top:auto;bottom:auto;left:auto;right:auto;margin:0 30px;flex:0 1 auto;min-height:0}
-#sc.menu.score #say{max-height:60%;overflow:auto}#sc.menu.score #act{flex-shrink:0;margin-bottom:34px}
-#sc.menu.score.warn{justify-content:flex-start}#sc.menu.score.warn #say{top:auto;margin-top:44vh;margin-top:44dvh;max-height:30%}
-#sc.menu.score.warn.help #say{margin:32vh 16px 0;margin-top:32dvh;flex:1 1 0;max-height:none;min-height:0;overflow-y:auto;font-size:15px;font-weight:600;line-height:1.5;text-align:left;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-#sc.menu.score.warn.help #act{margin:0 16px 34px;flex-wrap:nowrap;align-items:center}
-#sc.menu.score.warn.help #act button{width:80%;max-width:320px;margin:0;box-sizing:border-box}
-#sc.menu.score.warn.lang #say{margin-top:34dvh;flex:0 0 auto;font-size:18px;padding:4px;min-height:0}
-#sc.menu.score.warn.lang #act{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 16px 34px}
-#sc.menu.score.warn.lang #act button{font-size:12px;padding:5px 2px;border-width:2px;min-width:0}#sc.menu.score.warn.lang #act button.wide{grid-column:1/-1;font-size:15px;padding:7px}
-#sc.menu #act button.on{background:#f2b705}.fl{position:static;display:block;width:30px;height:20px;margin:0 auto 2px}
-</style></head><body><main>
-<header><div id="task"></div><button id="ham" class="ham" aria-label="Pozastavit">☰</button></header>
-<div id="view"><canvas id="c" aria-label="Větrný tunel"></canvas></div>
-<div id="ctl"><div id="stats"><div>Vítr km/h<b id="s0"></b></div><div>Vznášení<b id="s1"></b></div><div>Výška m<b id="s2"></b></div><div>Body<b id="s3"></b></div></div>
-<label class="row"><span style="flex:0 0 92px">Ventilátor <b id="wv"></b></span><input id="wind" type="range" min="0" max="360" value="0"></label>
-<div class="row">
-<select id="pos" aria-label="Poloha"><option value="0">Na břiše</option><option value="1">Na zádech</option><option value="2">Sit fly</option><option value="3">Head down</option></select>
-<select id="mass" aria-label="Hmotnost"></select>
-<select id="suit" aria-label="Kombinéza"><option value="1.1">Volná</option><option value="1" selected>Normální</option><option value="0.9">Těsná</option></select>
-</div>
-<div id="pads">
-<button data-k="a">↺ Otočka</button><button data-k="w">▲ Vpřed</button><button data-k="d">Otočka ↻</button>
-<button data-k="q">◀ Úkrok</button><button data-k="s">▼ Vzad</button><button data-k="e">Úkrok ▶</button>
-<button class="up" data-k="arrowup">⤒ Stoupat</button><button class="dn" data-k="arrowdown">⤓ Klesat</button>
-</div></div>
-</main>
-<div id="sc"><canvas id="cv" aria-label="Scéna"></canvas><div id="say" aria-live="polite"></div><div id="act"></div><button id="ham2" class="ham" aria-label="Pozastavit">☰</button></div>
-<div id="pz" hidden><div id="pbox"><div id="ptxt"></div><canvas id="pc" aria-label="Letec"></canvas></div><button id="home">Menu</button><button id="reset">Restartovat</button><button id="back">Zpět</button><button id="nextday">Další den</button><button id="daymenu">Menu</button></div>
+body{margin:0;min-height:100%;background:var(--bg);color:#10262f;font:16px/1.35 system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column}
+#tunel{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));grid-template-rows:1fr;gap:12px;padding:16px;background:var(--tun);position:relative;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#letec{grid-column:1/-1;position:relative;min-height:240px}
+section{position:relative;display:flex;gap:12px;align-items:center;background:#fffd;border:3px solid #141414;border-radius:14px;padding:14px}
+svg{flex:0 0 48px;width:48px;height:32px;border:2px solid #141414;border-radius:4px}
+h1,h2,p{margin:0}h1,h2{font-size:19px;line-height:1.25}
+</style></head><body><main><div id="tunel">
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="letec"><canvas id="c" role="img" aria-label="Letec na břiše drží přetržený kabel"></canvas></div>
+<section lang="cs"><svg viewBox="0 0 6 4" role="img" aria-label="Česká vlajka"><path fill="#fff" d="M0 0H6V2H0z"/><path fill="#d7141a" d="M0 2H6V4H0z"/><path fill="#11457e" d="M0 0 3 2 0 4z"/></svg>
+<div><h1>Omlouváme se, hra je v současné době ve vývoji.</h1><p>Děkujeme za trpělivost a pochopení. Navštivte nás prosím později.</p></div></section>
+<section lang="en"><svg viewBox="0 0 60 40" preserveAspectRatio="none" role="img" aria-label="British flag"><path fill="#012169" d="M0 0H60V40H0z"/><path stroke="#fff" stroke-width="8" d="M0 0 60 40M60 0 0 40"/><path stroke="#c8102e" stroke-width="3" d="M0 0 60 40M60 0 0 40"/><path stroke="#fff" stroke-width="13" d="M30 0V40M0 20H60"/><path stroke="#c8102e" stroke-width="8" d="M30 0V40M0 20H60"/></svg>
+<div><h2>We apologise, the game is currently under development.</h2><p>Thank you for your patience and understanding. Please visit us again later.</p></div></section>
+<section lang="de"><svg viewBox="0 0 5 3" preserveAspectRatio="none" role="img" aria-label="Deutsche Flagge"><path fill="#000" d="M0 0H5V1H0z"/><path fill="#d00" d="M0 1H5V2H0z"/><path fill="#ffce00" d="M0 2H5V3H0z"/></svg>
+<div><h2>Wir bitten um Entschuldigung, das Spiel befindet sich derzeit in der Entwicklung.</h2><p>Vielen Dank für Ihre Geduld und Ihr Verständnis. Bitte besuchen Sie uns später wieder.</p></div></section>
+</div></main>
 <script>
-const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d');
-// CdA v m² pro neutrální polohu
-const P=[{a:.45,h:1},{a:.39,h:.9},{a:.30,h:1.3},{a:.23,h:1.5}],R=2.15,H=10,G=9.81,RHO=1.2;
-const keys={};let s,streaks=[...Array(70)].map(()=>({x:Math.random()*2-1,y:Math.random()*H}));
-let TASKS=[];
-for(let i=15;i<=120;i++)$('mass').add(new Option(i+' kg',i,false,i===78));
-function reset(){s={tg:null,tgn:-1,tin:0,tout:0,pose:0,side:1,bub:'',bt:0,quiet:0,was:{air:0,lost:false,n:0},th:0,om:0,lost:false,pk:{},x:0,z:0,y:0,vx:0,vy:0,vz:0,h:Math.PI/2,w:0,wind:0,body:0,hold:0,turn:0,n:0,msg:'',mt:0,score:0,t:0,air:0};$('wind').value=0}
-function say(m){s.msg=m;s.mt=3}
-function step(dt){
- s.tin+=dt;s.pose+=Math.max(-dt*1.6,Math.min(dt*1.6,(s.y>.25?1:0)-s.pose));
- if(s.tin<2)$('wind').value=0;
- const k=n=>keys[n]?1:0,m=+$('mass').value,p=P[$('pos').value];
- s.t+=dt;
- // ventilátory mají setrvačnost
- s.wind+=($('wind').value/3.6-s.wind)*dt/1.8;
- s.body+=(k('arrowup')-k('arrowdown')-s.body)*dt/.25;
- const r=Math.hypot(s.x,s.z);
- // stabilita: prudký stisk dá tělu rotační impuls, prohnutí ho vrací, rozložené/vyduté tělo je labilní
- const Q=Math.min(1.3,s.wind*s.wind/2800),fly_=s.y>.15;let held=0;
- for(const[n,sg]of[['w',1],['s',-1],['d',1],['a',-1],['e',1],['q',-1],['arrowup',1]]){const v=k(n);if(v&&!s.pk[n]&&fly_)s.om+=sg*.75*Q;s.pk[n]=v;if(n!=='a'&&n!=='d')held+=v*sg}
- if(fly_){const stab=.55-.85*s.body;
-  s.om+=(-7*stab*Math.sin(s.th/2)*Q-(.5+1.6*Q)*s.om+held*.9*Q+1.2*Q*(s.x/R)*Math.pow(r/R,3))*dt;
-  s.th+=s.om*dt;s.th=Math.atan2(Math.sin(s.th),Math.cos(s.th));
-  s.w+=Math.sin(s.th)*5*Q*dt}
- else{s.th*=1-Math.min(1,6*dt);s.om=0}
- if(!s.lost&&Math.abs(s.th)>.9){s.lost=true;say('Ztráta stability! Pusť ostatní a drž ↓ Klesat (prohnout).')}
- if(s.lost&&Math.abs(s.th)<.36&&Math.abs(s.om)<1.5){s.lost=false;say('Máš to zpátky pod kontrolou!')}
- // u stěn je proud slabší (mezní vrstva), nahoře se mírně rozšiřuje
- const air=s.wind*(1-.18*Math.pow(r/R,6))*(1-.025*s.y);
- const turb=(Math.sin(s.t*7.3)+Math.sin(s.t*13.1+2))*.012*air/50;
- const CdA=(s.lost?.75:1)*p.a*$('suit').value*(1+.22*s.body)*Math.pow(m/78,.4);
- const rel=air*(1+turb)-s.vy,F=.5*RHO*CdA*rel*Math.abs(rel);
- s.vy+=(F/m-G)*dt;
- // vodorovně: náklon těla vychýlí část síly proudu
- const q=Math.min(1,air*air/2800),fwd=(s.lost?Math.sin(s.th):k('w')-k('s'))*.10,side=(k('e')-k('d')*0-k('q'))*.08;
- const sn=Math.sin(s.h),cs=Math.cos(s.h),drive=Math.abs(F)/m*p.h;
- const ax=drive*(fwd*sn+side*cs),az=drive*(fwd*cs-side*sn);
- const damp=.5*RHO*.5*(Math.hypot(s.vx,s.vz)+4*q)/m;
- s.vx+=(ax-damp*s.vx+turb*4*q)*dt;s.vz+=(az-damp*s.vz+turb*3*q*Math.cos(s.t*3))*dt;
- s.w+=((k('d')-k('a'))*7*q*p.h-s.w*(.6+2.4*q))*dt;
- s.h+=s.w*dt;s.turn+=s.w*dt;
- s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
- if(s.y<=0){
-  if(s.vy<-4){say('Tvrdý dopad: '+(-s.vy).toFixed(1)+' m/s. Vítr stahuj pomaleji.');s.score=Math.max(0,s.score-50)}
-  s.y=0;s.vy=Math.max(0,s.vy);s.vx*=.9;s.vz*=.9;s.w*=.9}
- if(s.y>H){s.y=H;s.vy=Math.min(0,s.vy);say('Jsi u stropu letové komory!')}
- const mt=TASKS[s.n]&&TASKS[s.n].move;
- if(mt&&s.tgn!==s.n&&s.y>.3){const[f,r]=mt,a=Math.sin(s.h),b=Math.cos(s.h);s.tg={x:(a*f+b*r)*1.2,z:(b*f-a*r)*1.2};s.tgn=s.n}
- if(mt){if(!(k('w')||k('s')||k('q')||k('e'))){const c=1-Math.min(1,2.5*dt);s.vx*=c;s.vz*=c}}
- else if(!s.lost&&!(k('w')||k('s')||k('q')||k('e'))){const c=Math.min(1,.9*dt);s.x-=s.x*c;s.z-=s.z*c;s.vx-=s.vx*c;s.vz-=s.vz*c}
- const nr=Math.hypot(s.x,s.z),max=R-.45;
- if(nr>max&&s.y>0){
-  const nx=s.x/nr,nz=s.z/nr,v=s.vx*nx+s.vz*nz;
-  if(v>0){s.vx-=1.5*v*nx;s.vz-=1.5*v*nz;if(v>1.2){say('Náraz do skla!');s.score=Math.max(0,s.score-20)}}
-  s.x=nx*max;s.z=nz*max}
- if(s.y>.5)s.air=1;
- const T=TASKS[s.n];if(!T)return;
- let ok;
- if(T.land){ok=s.air&&s.y===0&&s.wind<30}
- else{
-  ok=!s.lost&&Math.abs(s.y-T.y)<.8&&(T.move?s.tgn===s.n&&Math.hypot(s.x-s.tg.x,s.z-s.tg.z)<.55:Math.hypot(s.x,s.z)<1.4)&&+$('pos').value===T.p;
-  if(T.spin){ok=ok&&Math.abs(s.turn)>=6.28}}
- s.hold=ok?s.hold+dt:Math.max(0,s.hold-dt*.5);
- if(s.hold>(T.land?1:T.spin?.1:T.move?1.5:3)){s.n++;s.hold=0;s.turn=0;s.score+=200;say('Splněno! +200')}
-}
-function col(n){return getComputedStyle(document.documentElement).getPropertyValue(n)}
-function line(a,b,d,e){g.beginPath();g.moveTo(a,b);g.lineTo(d,e);g.stroke()}
-let spin=0;
-function star(x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-1.571,q=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();g.fillStyle='#ffd23f';g.fill();g.strokeStyle='#141414';g.lineWidth=2;g.stroke()}
-// které tlačítko teď vede k hvězdě
-function toStar(){if(!s.tg)return'vzlétni';const dx=s.tg.x-s.x,dz=s.tg.z-s.z,a=Math.sin(s.h),b=Math.cos(s.h),f=dx*a+dz*b,r=dx*b-dz*a;return Math.hypot(dx,dz)<.55?'':Math.abs(f)>Math.abs(r)?(f>0?'drž ▲ Vpřed':'drž ▼ Vzad'):(r>0?'drž Úkrok ▶':'drž ◀ Úkrok')}
-function grad(x0,y0,x1,y1,st){const q=g.createLinearGradient(x0,y0,x1,y1);st.forEach((v,i)=>q.addColorStop(i/(st.length-1),v));return q}
-function limb(pts,w,color){for(const[lw,cl]of[[w+3,'#081217'],[w,color],[w*.25,'#ffffff55']]){g.lineWidth=lw;g.strokeStyle=cl;g.beginPath();pts.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.stroke()}}
-function dot(x,y,r,f){g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
-function draw(){
- const W=c.clientWidth,CH=c.clientHeight,V=CH-$('ctl').offsetHeight-8,d=devicePixelRatio||1;
- if(c.width!==Math.round(W*d)||c.height!==Math.round(CH*d)){c.width=Math.round(W*d);c.height=Math.round(CH*d)}
- g.setTransform(d,0,0,d,0,0);
- const S=Math.min((W-44)/(2*R),(V-104)/(H+.6)),cx=W/2,base=V-42,X=x=>cx+x*S,Y=y=>base-y*S,T=TASKS[s.n],L=X(-R),E=X(R),top=Y(H+.5),suit=V.color,power=s.wind/84;
- wall(g,W,CH);
-  const fy=base-30;windowAt(g,18,18,W-36,fy-42);
- g.fillStyle=grad(0,fy,0,V,['#7a5330','#c4935c']);g.fillRect(0,fy,W,CH-fy);g.strokeStyle='#5f3f24';g.lineWidth=1;
- for(let i=-8;i<=8;i++)line(W/2+i*W/12,fy,W/2+i*W/6,V);for(const t of[.18,.45,.8])line(0,fy+(V-fy)*t,W,fy+(V-fy)*t);
- g.fillStyle='#00000030';g.fillRect(0,fy,W,4);const tt=Math.max(120,Math.min(V*.6,(W-E)/.8));xmas(g,W,W-tt*.43-2,V-12,tt);
- for(const lx of[20,W-20]){const gl=g.createRadialGradient(lx,0,5,lx,0,V*.6);gl.addColorStop(0,'rgba(255,214,140,.5)');gl.addColorStop(1,'rgba(255,214,140,0)');g.fillStyle=gl;g.fillRect(0,0,W,V)}
- g.fillStyle=grad(L,0,E,0,['#7fd0ee66','#0f2f3e40','#0f2f3e30','#0f2f3e40','#7fd0ee66']);g.fillRect(L,top,E-L,base-top);
- g.lineCap='round';g.lineWidth=1.5;
- for(const q of streaks){const x=X(q.x*R*.96),y=Y(q.y),n=Math.min(s.wind*.5*S/30,base-y);g.strokeStyle=grad(x,y,x,y+n+1,[`rgba(190,240,255,${Math.min(.7,power)})`,'rgba(190,240,255,0)']);line(x,y,x,y+n)}
- // odlesky skla a výškové značky
- g.fillStyle='#ffffff12';g.fillRect(L+(E-L)*.08,top,(E-L)*.07,base-top);g.fillRect(E-(E-L)*.2,top,(E-L)*.02,base-top);
- g.font='11px system-ui';g.lineWidth=1;
- for(let y=2;y<=H;y+=2){g.strokeStyle='#ffffff20';line(L,Y(y),E,Y(y));g.fillStyle='#cfe9f3';g.fillText(y+' m',L+6,Y(y)-3)}
- for(const x of[L,E]){g.fillStyle=grad(x-7,0,x+7,0,['#53656d','#e8f2f5','#53656d']);g.fillRect(x-6,top,12,base-top+8)}
- g.fillStyle='#8a9ea8';g.fillRect(L-9,top-6,E-L+18,10);
- // ventilátor pod sítí
- g.fillStyle='#050d12';g.fillRect(L,base,E-L,V-base);
- g.strokeStyle='#7f98a3';g.lineWidth=7;
- for(let i=0;i<5;i++){const a=spin+i*1.257;line(cx,base+24,cx+Math.cos(a)*(E-L)*.42,base+24+Math.sin(a)*14)}
- dot(cx,base+24,9,'#f2b705');
- const sag=s.y<.05?7:0;g.strokeStyle='#d5e4ea99';g.lineWidth=1;
- for(let i=0;i<=24;i++){const x=L+(E-L)*i/24;line(x,base,x+(E-L)/24,base+10);line(x,base,x-(E-L)/24,base+10)}
- g.lineWidth=2.5;g.beginPath();g.moveTo(L,base);g.quadraticCurveTo(X(s.x),base+sag*2,E,base);g.stroke();
- if(T&&!T.land){const y=Y(T.y),pr=Math.min(1,s.hold/3);g.strokeStyle='#45e0b2';g.fillStyle='#45e0b21c';g.lineWidth=2.5;g.setLineDash([9,7]);g.beginPath();g.rect(X(-1.4),y-.8*S,2.8*S,1.6*S);g.fill();g.stroke();g.setLineDash([]);g.fillStyle='#45e0b2';g.fillRect(X(-1.4),y+.8*S+4,2.8*S*pr,5);}
- if(T&&T.move&&s.tgn===s.n)star(X(s.tg.x),Y(T.y),13*(1+s.tg.z*.18));
- // letec: stejná postava jako ve scénách
- const p=+$('pos').value,b=s.body,k=Math.min(sceneK(W,V0()),(E-L)/280),half=45*k;
- const wob=Math.sin(s.t*31)*power*.02,px0=Math.max(L+half,Math.min(E-half,X(s.x))),py0=Y(s.y)-32*k*Math.max(0,1-s.y);
- g.fillStyle=`rgba(0,0,0,${.4/(1+s.y)})`;g.beginPath();g.ellipse(px0,base+3,70*k,5,0,0,7);g.fill();
- // dveře, stání na síti a přechod do letu
- const doorX=E-36*k-6;
- g.fillStyle=s.tin<2||s.tout>0?'#06141d':'#bde8ff22';g.strokeStyle='#cfe9f3';g.lineWidth=3;g.beginPath();g.roundRect(doorX-34*k,base-220*k,68*k,220*k,6);g.fill();g.stroke();
- const vt=Math.sqrt(2*+$('mass').value*G/(RHO*P[p].a*$('suit').value*Math.pow($('mass').value/78,.4))),lift=Math.min(1,s.wind/vt),q=s.pose;
- o=g;g.save();
- if(q<.5){
-  const w=s.tout>0?Math.min(1,s.tout/2):1-Math.min(1,s.tin/2),x=px0+(doorX-px0)*w,walk=w>0&&w<1?(s.tout>0?1:-1):0,flap=Math.sin(s.t*29)*.12*lift;
-  g.translate(x,Y(s.y)-100*k);g.rotate(q*Math.PI/2);
-  person(0,100*k,k,walk,false,walk?null:{arm:.2+1.9*lift*lift+flap,leg:.08+.2*q});
- }else{
-  const t=Math.min(1,(q-.5)*2);
-  g.translate(px0,(Y(s.y)-100*k)*(1-t)+py0*t);g.rotate(-(1-t)*Math.PI/4);g.scale(k,k);side(p,b);
- }
- g.restore();o=oc;
- if(s.bt>0){const side=s.side,edge=px0+side*(half+4),w=Math.max(92,Math.min(160,side>0?W-edge-4:edge-4)),bx=Math.max(4,Math.min(W-w-4,side>0?edge:edge-w));bubble(g,s.bub,bx,py0,w,side)}
- tag(g,6,62);g.font='11px system-ui';
- // stručná rada přímo u letce: poloha a co udělat
- if(T&&s.tin>=2&&s.n<10){
-  const ok=!s.lost&&Math.abs(s.y-T.y)<=.8&&(T.move?!toStar():Math.hypot(s.x,s.z)<=1.4)&&p===T.p;
-  const act=s.lost?'drž ↓':p!==T.p?'přepni polohu':s.y<.1?'přidej vítr':s.y<T.y-.8?'výš ↑':s.y>T.y+.8?'níž ↓':T.move&&toStar()?toStar():!T.move&&Math.hypot(s.x,s.z)>1.4?'do středu':T.spin&&Math.abs(s.turn)<6.28?'otoč se ↻':'DRŽ!';
-  const tx_=(s.lost?'Srovnej se':['Na břiše','Na zádech','Sit fly','Head down'][T.p])+' · '+act;
-  g.font='bold 18px system-ui';g.textAlign='center';const bw=Math.min(W-12,g.measureText(tx_).width+28);
-  g.fillStyle=s.lost?'#e63946':ok?'#45e0b2':'#ffc83d';g.beginPath();g.roundRect(cx-bw/2,V-31,bw,30,15);g.fill();g.fillStyle=s.lost?'#fff':'#141414';g.fillText(tx_,cx,V-10,bw-14);g.textAlign='left';g.font='11px system-ui';
- }
- // ukazatel stability
- const bal=Math.max(0,1-Math.abs(s.th)/.9);g.fillStyle='#000a';g.fillRect(L+6,Math.max(top+8,108),86,30);g.fillStyle='#fff';g.fillText('Stabilita',L+10,Math.max(top+8,108)+12);g.fillStyle=bal>.6?'#45e0b2':bal>.25?'#ffc83d':'#ff5a5a';g.fillRect(L+10,Math.max(top+8,108)+18,78*bal,7);
- // půdorys
- const ms=Math.min(20,W/17),mx=W-R*ms-6,my=R*ms+66;
- dot(mx,my,R*ms,'#06141ddd');g.strokeStyle='#8fb6c6';g.lineWidth=2;g.beginPath();g.arc(mx,my,R*ms,0,7);g.stroke();
- const px=mx+s.x*ms,py=my-s.z*ms;o=g;g.save();g.translate(px,py);g.rotate(s.h+(s.lost?s.th:0));g.scale(ms/90,ms/90);mini(+$('pos').value);g.restore();o=oc;
- if(T&&T.move&&s.tgn===s.n)star(mx+s.tg.x*ms,my-s.tg.z*ms,7);
- g.textAlign='center';g.fillStyle='#cfe9f3';g.fillText('shora',mx,my+R*ms+12);
- if(s.mt>0){g.font='bold 14px system-ui';const w=Math.min(W-12,g.measureText(s.msg).width+20);g.fillStyle='#000c';g.fillRect(cx-w/2,V*.45,w,28);g.fillStyle='#ffd65a';g.fillText(s.msg,cx,V*.45+19,w-12)}
- g.textAlign='left';
- const m=+$('mass').value,CdA=P[p].a*$('suit').value*Math.pow(m/78,.4);
- $('wv').textContent=$('wind').value;
- $('task').textContent=T?`Úkol ${s.n+1}/${TASKS.length}: ${T.t}`:'Všech 10 úkolů splněno!';
- if(T){const why=s.lost?'srovnej se (drž ↓)':+$('pos').value!==T.p?'přepni polohu':s.y<T.y-.8?'jsi nízko':s.y>T.y+.8?'jsi vysoko':T.move&&toStar()?toStar():!T.move&&Math.hypot(s.x,s.z)>1.4?'jsi mimo střed':T.spin&&Math.abs(s.turn)<6.28?'otoč se':'';$('task').textContent+=why?' · '+why:' · drž!'}
- if(lang)$('task').textContent=tr($('task').textContent);
- [(s.wind*3.6).toFixed(0),(Math.sqrt(2*m*G/(RHO*CdA))*3.6/(1-.025*(T?T.y:0))).toFixed(0),s.y.toFixed(1),s.score].forEach((v,i)=>$('s'+i).textContent=v);
-}
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();
- if(k==='+'||k==='-'){$('wind').value=+$('wind').value+(k==='+'?3:-3);return}
- if('wasdqe'.includes(k)&&k.length===1||k==='arrowup'||k==='arrowdown'){keys[k]=1;e.preventDefault();document.activeElement.blur()}});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
-addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
-document.querySelectorAll('[data-k]').forEach(b=>{const set=v=>{keys[b.dataset.k]=v;b.classList.toggle('on',!!v)};b.onpointerdown=e=>{e.preventDefault();set(1)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>set(0);b.oncontextmenu=e=>e.preventDefault()});
-$('reset').onclick=reset;reset();
-// ---------- scény ----------
-const cv=$('cv'),oc=cv.getContext('2d'),INK='#141414';let o=oc;
-const V0=()=>Math.max(300,innerHeight-190);
-const COLORS=[['červenou','#e63946'],['modrou','#2a7fde'],['zelenou','#2fae60'],['žlutou','#ffc83d'],['fialovou','#8e5bd0'],['oranžovou','#ff7a2f']];
-const FITS=[['přiléhavou',.9],['normální',1],['volnou',1.1]];
-const PEOPLE=[['Tereza',1,1,1],['Adam',1,0,1],['Nela',1,1,1],['Filip',1,0,1],['Anička',1,1],['Kuba',1,0],['Ema',1,1],['Matěj',1,0],['paní Nováková',0,1],['pan Dvořák',0,0],['paní Veselá',0,1],['pan Král',0,0]];
-const pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a)|0;
-let V,mode,t0=0,now=0,count=0,prev='';
-const T2=(c,a)=>V.child?c:a;
-let bub='',mine='';
-function me(t){talk('');mine=t}
-function talk(text,btns=[]){const m=mode!=='menu'&&text.match(/^(?:[^„]*: )?„(.*)“(.*)$/);bub=m?m[1]:'';mine='';$('say').textContent=mode==='menu'?text:'';$('say').hidden=mode!=='menu';$('act').innerHTML='';for(const[l,fn]of btns){const b=document.createElement('button');b.textContent=l;b.onclick=fn;$('act').append(b)}}
-function go(m){mode=m;t0=now}
-const sceneK=(W,H2)=>Math.min(H2/300,W/330)*(V.child?.5+V.cm/550:1);
-function visitor(){$('sc').className='';
- let p;do p=pick(PEOPLE);while(p[0]===prev);prev=p[0];
- const child=!!p[1],teen=!!p[3],age=teen?rnd(12,18):child?rnd(5,12):rnd(18,61),cm=teen?rnd(150,183):child?rnd(62+age*7,72+age*7):rnd(160,192);
- V={name:p[0],teen,child,girl:p[2],age,cm,kg:teen?rnd(40,71):child?rnd(age*3+3,age*3+9):rnd(55,98),skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f']),shirt:pick(['#9ad1d4','#f7a1c4','#c6de7a','#b9b4f0']),want:pick(COLORS),fit:pick(FITS),hero:child&&!teen&&Math.random()<.4,color:'#e63946',dress:0,zip:0,helm:0,strap:0};
- if(V.hero)V.want=COLORS[1];V.coat=1;V.wear=makeWear(V.child,V.teen);V.ca=V.cz=1;count++;$('say').style.fontSize='';sc(true);go('arrive');talk(`${dateOf(st.day)}: přichází letec ${count}…`);
-}
-function sc(v){$('sc').hidden=!v}
-function intro(){go('wait');talk(`„${V.teen?'Čau':'Dobrý den'}, chci si zalétat! Je mi ${V.age} let, vážím ${V.kg} kg a měřím ${V.cm} cm.“`,[[T2('Jakou kombinézu chceš?','Jakou kombinézu si přejete?'),ask]])}
-function ask(){
- let col=null;go('wait');
- const up=x=>tr(x[0].toUpperCase()+x.slice(1)).toLowerCase();
- talk(lang?`„${tr('Chci tuhle:')} ${V.hero?tr('Modrou')+' 🦸':up(V.want[0])}, ${up(V.fit[0])}.“`:V.hero?`„Chci SUPERHRDINSKÝ set! A ${V.fit[0]}!“`:`„Chtěl${V.girl?'a':''} bych ${V.want[0]} a ${V.fit[0]}.“`);let hero=false;
- mine=T2('Jakou kombinézu chceš?','Jakou kombinézu si přejete?');
- const sel=document.createElement('select');sel.setAttribute('aria-label','Střih');for(const[n]of FITS)sel.add(new Option(n[0].toUpperCase()+n.slice(1),n));
- const row=COLORS.map(c=>{const b=document.createElement('button');b.className='sw';b.style.background=c[1];b.setAttribute('aria-label',c[0]);b.onclick=()=>{col=c;row.forEach(x=>x.classList.toggle('on',x===b))};return b});
- const give=document.createElement('button');give.textContent='Podat kombinézu';
- give.onclick=()=>{
-  if(!col){mine='Nejdřív vyberu barvu.';return}
-  if(hero!==V.hero){bub=V.hero?'Já chci ten superhrdinský set!':'Superhrdinský set nechci, jen obyčejnou.';return}
-  if(col!==V.want||sel.value!==V.fit[0]){bub=lang?'To bohužel není ono. Chci # a #.':`${V.teen?'Tak tohle fakt ne.':T2('To není ono!','To bohužel není ono.')} Chci ${V.want[0]} a ${V.fit[0]}.`;return}
-  V.color=col[1];if(hasCoat())go('decoat');else{V.coat=0;go('dress')};me(T2('Obleč si ji a zapni zip.','Oblečte se prosím a zapněte zip.'))};
- $('act').append(...row,sel,give);
- if(V.child&&!V.teen){const hb=document.createElement('button');hb.textContent='🦸 Superhrdinský set (+20 Kč)';hb.onclick=()=>{hero=!hero;hb.classList.toggle('on',hero);if(hero){col=COLORS[1];row.forEach((x,i)=>x.classList.toggle('on',i===1))}};$('act').append(hb)}
-}
-function fly(){
- sc(false);mode='fly';reset();$('mass').value=V.kg;$('suit').value=V.fit[1];$('pos').value=0;
- [...$('pos').options].forEach(x=>x.disabled=V.child&&x.value>(V.teen?2:1));
- const kinds=V.teen?[0,0,1,2]:V.child?[0,0,0,1]:[0,0,1,2,3];
- TASKS=[...Array(10)].map((_,i)=>{const p=i<2?0:pick(kinds),spin=i>1&&p===0&&Math.random()<.4,y=+(1.5+Math.random()*(V.child?2.5:4.5)).toFixed(1),n=['na břiše','na zádech','v sit fly','v head down'][p];
-  return{p,y,spin,t:spin?`Otočka 360° v kruhu (${y} m)`:`Vydrž ${n} v kruhu (${y} m)`}});
- const dirs=[[1,0,'vpřed'],[-1,0,'vzad'],[0,-1,'úkrokem vlevo'],[0,1,'úkrokem vpravo']].sort(()=>Math.random()-.5);
- [2,4,6,8].forEach((i,n)=>{const[f,r,name]=dirs[n],y=+(1.8+Math.random()*1.5).toFixed(1);TASKS[i]={p:0,y,move:[f,r],t:`Popoleť ${name} ke hvězdě (${y} m)`}});
- say(T2('Ahoj! Pomalu přidej vítr.','Vítejte v tunelu. Přidávejte vítr pomalu.'));
-}
-let cash=0;
-const price=()=>V.child?60+(V.hero?20:0):100;
-function takeHelm(){go('back2');talk(`„${V.teen?'Ty jo, to byla pecka! Na, helma.':T2('To bylo SUPER!!! Tady máš helmu.','Bylo to skvělé. Tady je helma.')}“`,[['Převzít helmu',()=>{go('unhelm');talk('Letec si rozepíná pásek a sundává helmu.')}]])}
-function takeSuit(){go('wait');talk(`„${V.teen?'A kombinéza. Skoro mi ji bylo líto sundat.':T2('A teď kombinézu.','A teď kombinéza.')}“`,[['Převzít kombinézu',()=>{go('undress');talk('Letec rozepíná zip a svléká kombinézu.')}]])}
-function thanks(){go('wait');talk(`„${V.teen?'Díky, fakt dobrý! Příště vezmu kámoše.':T2('Děkuju moc! Příště přijdu zas!','Moc vám děkuji za krásný zážitek.')}“ K zaplacení: ${price()} Kč${V.hero?' (60 Kč + 20 Kč set)':''}.`,[[`Přijmout ${price()} Kč`,()=>{record();go('pay');talk(`„${V.teen?'Tady je to. Čau!':T2('Tady máš penízky. Ahoj!','Prosím, tady jsou peníze. Na shledanou!')}“ V pokladně: ${cash} Kč`)}]])}
-function ending(dt){
- for(const k in keys)keys[k]=0;
- // posuvník zaokrouhluje na celá čísla, proto se úbytek počítá stranou
- s.wt=Math.max(0,(s.wt??+$('wind').value)-25*dt);$('wind').value=Math.round(s.wt);
- s.th*=1-Math.min(1,3*dt);s.om=0;s.lost=false;s.x*=1-dt;s.z*=1-dt;s.vx=s.vz=0;s.vy=Math.max(s.vy,-1.4);
- s.msg=T2('Skvěle! Tunel vypínáme, přistáváš.','Výborně! Tunel vypínáme, přistáváte.');s.mt=1;
- if(s.y<=0&&$('wind').value<20&&s.pose<=0)s.tout+=dt;
- if(s.tout>2){sc(true);go('back');talk(`Letec se vrací (${s.score} bodů).`)}
-}
-// ---------- omalovánkové postavy ----------
+const INK='#141414',pick=a=>a[Math.random()*a.length|0];
+const COLORS=['#e63946','#2a7fde','#2fae60','#ffc83d','#8e5bd0','#ff7a2f'];
+let last;try{last=localStorage.getItem('vyvoj-barva')}catch(e){}
+const hero=Math.random()<.2,color=hero?'#2a7fde':pick(COLORS.filter(x=>x!==last));
+try{localStorage.setItem('vyvoj-barva',color)}catch(e){}
+const V={color,hero,fit:[0,pick([.9,1,1.1])],girl:Math.random()<.5,skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f'])};
+const s={h:2.45,t:0,th:0,wind:50};
+let o;
 function shape(fill,fn){o.beginPath();fn();o.fillStyle=fill;o.fill();o.strokeStyle=INK;o.lineWidth=3;o.stroke()}
 const rr=(x,y,w,hh,r,f)=>shape(f,()=>o.roundRect(x,y,w,hh,r));
 const circ=(x,y,r,f)=>shape(f,()=>o.arc(x,y,r,0,7));
-function person(x,y,k,walk,cheer,pose){if(walk)return walker(x,y,k,walk<0?-1:1);
- o.save();o.translate(x,y);o.scale(k,k);o.lineCap=o.lineJoin='round';
- const sw=Math.sin(now*9)*walk;
- const body=(shirt,legs,f=1)=>{
-  for(const d of[-1,1]){o.save();o.translate(d*13,-70);o.rotate(pose?-d*pose.leg:sw*d*.35);rr(-10*f,0,20*f,66,8,legs);rr(-13,60,28,14,7,'#555');o.restore()}
-  for(const d of[-1,1]){o.save();o.translate(d*27,-132);o.rotate(pose?-d*pose.arm:cheer?-d*2.5:-d*.2+sw*d*.35);rr(-8*f,0,16*f,58,8,shirt);circ(0,62,9,V.skin);o.restore()}
-  rr(-28*f,-142,56*f,80,15,shirt)};
- // civilní oblečení jen tam, kam ještě nedosahuje kombinéza (jinak by vykukovalo)
- o.save();if(V.dress){o.beginPath();o.rect(-150,-400,300,400-220*V.dress);o.clip()}const ca=V.ca??1,wr=V.coat&&!V.dress&&ca>=1?V.wear:null,off=V.coat&&!V.dress&&ca<1&&hasCoat()?V.wear:null;
- body(wr&&wr.type!=='tank'?wr.color:wr?V.skin:V.shirt,wr&&wr.overall?wr.color:'#4f6fa8');if(wr)wearBody(wr,1);o.restore();
- if(off&&ca>0){o.save();o.globalAlpha=ca;o.translate(-(1-ca)*110,(1-ca)*20);for(const d of[-1,1])rr(d*32-9,-134,18,62,8,off.color);wearBody(off,1);o.restore()}
- if(V.dress){o.save();o.beginPath();o.rect(-120,-220*V.dress,240,240);o.clip();const fw=V.fit[1]<1?.85:V.fit[1]>1?1.22:1;body(V.color,V.color,fw);
-  if(V.hero){shape('#e63946',()=>{o.moveTo(-28*fw,-84);o.lineTo(28*fw,-84);o.lineTo(6,-56);o.lineTo(-6,-56);o.closePath()});rr(-28*fw,-91,56*fw,9,3,'#ffc83d')}o.restore();
-  o.strokeStyle=INK;o.lineWidth=2;o.setLineDash([3,3]);o.beginPath();o.moveTo(0,-70);o.lineTo(0,-138);o.stroke();o.setLineDash([]);
-  if(V.dress>=1){o.lineWidth=4;o.beginPath();o.moveTo(0,-70);o.lineTo(0,-70-68*V.zip);o.stroke();circ(0,-70-68*V.zip,5,'#ddd')}}
- if(V.girl)rr(-33,-195,66,62,22,V.hair);
- circ(0,-170,29,V.skin);
- shape(V.hair,()=>{o.arc(0,-174,30,Math.PI*1.03,Math.PI*1.97);o.closePath()});
- for(const d of[-1,1]){o.fillStyle=INK;o.beginPath();o.arc(d*10,-170,3.5,0,7);o.fill()}
- o.lineWidth=3;o.beginPath();o.arc(0,-159,cheer?12:9,.2,2.94);o.stroke();if(wr)wearTop(wr,38);
- if(V.helm){const hy=-175-(1-V.helm)*90;shape(V.color,()=>{o.arc(0,hy,36,Math.PI*.95,Math.PI*2.05);o.closePath()});// brýle: pod sklem je obličej s očima, dole výřez pro nos
-  const glass=()=>{o.moveTo(-27,hy-4);o.lineTo(27,hy-4);o.lineTo(27,hy+11);o.quadraticCurveTo(18,hy+16,9,hy+12);o.quadraticCurveTo(5,hy+2,0,hy+2);o.quadraticCurveTo(-5,hy+2,-9,hy+12);o.quadraticCurveTo(-18,hy+16,-27,hy+11);o.closePath()};
-  if(V.helm>=1){o.beginPath();glass();o.fillStyle=V.skin;o.fill();for(const d of[-1,1]){o.fillStyle=INK;o.beginPath();o.arc(d*13,hy+5,3.5,0,7);o.fill()}}shape('#bde8ff55',glass);
-  if(V.strap){o.strokeStyle=INK;o.lineWidth=4;o.beginPath();o.moveTo(-32,hy+4);o.quadraticCurveTo(-30,-138,-30+30*V.strap,-142);o.moveTo(32,hy+4);o.quadraticCurveTo(30,-138,30-30*V.strap,-142);o.stroke();if(V.strap>=1)rr(-6,-147,12,10,3,'#ffc83d')}}
- o.restore();
-}
 function tube(pts,w,col){for(const[lw,c]of[[w+6,INK],[w,col]]){o.lineWidth=lw;o.strokeStyle=c;o.beginPath();pts.forEach((v,i)=>i?o.lineTo(...v):o.moveTo(...v));o.stroke()}}
-// postava složená z kloubů v prostoru: l = podél těla, y = výška, w = do stran
 function side(p,b){
  const f=V.fit[1]<1?.85:V.fit[1]>1?1.25:1,sn=Math.sin(s.h),cs=Math.cos(s.h),fl=Math.sin(s.t*31)*Math.min(1,s.wind/60)*2,c=b*14,sit=p===2;
  o.lineCap=o.lineJoin='round';o.rotate(s.th);
@@ -344,19 +47,12 @@ function side(p,b){
  const hip=sit?[-12,20]:[-28,0],sh=sit?[-4,-34]:[28,-2],hx=sit?0:56,hy=sit?-68:-14;
  for(const z of[-1,1]){
   const leg=sit?[[...hip,z*12],[34,14,z*28],[62,30+fl,z*30]]:[[...hip,z*12],[-64,3,z*28],[-84,-28+c+fl,z*30]];
-  const arm=V.book||V.laptop?[[...sh,z*18],[18,-10,z*42],[34,-22,z*30]]:V.cup?[[...sh,z*18],[48,-30,z*36],[66,-62+fl,z*9]]:sit?[[...sh,z*18],[24,-24,z*44],[52,-38+fl,z*50]]:[[...sh,z*18],[40,6-c,z*48],[70,2-c-fl,z*52]];
+  const arm=sit?[[...sh,z*18],[24,-24,z*44],[52,-38+fl,z*50]]:[[...sh,z*18],[40,6-c,z*48],[70,2-c-fl,z*52]];
   add(leg,q=>{tube(q,18*f,V.color);const t=q.at(-1);rr(t[0]-10,t[1]-8,20,16,6,'#555')});
   add(arm,q=>{tube(q,15*f,V.color);const t=q.at(-1);circ(t[0],t[1],9,V.skin)});
  }
  add([[...hip,0],[...sh,0]],q=>{tube(q,38*f,V.color);if(V.hero){circ(q[0][0],q[0][1],19*f,'#e63946');o.fillStyle='#ffc83d';o.fillRect(q[0][0]-14*f,q[0][1]-3,28*f,6)}});
  add([[hx,hy,0]],([m])=>{
-  if(p===3){ // hlavou dolů: celý obličej i s helmou otočený o 180°
-   o.save();o.translate(m[0],m[1]);o.rotate(Math.PI);circ(0,0,28,V.skin);
-   const front=-cs>=-.35,fx=-12*sn;
-   shape(V.color,()=>{if(!front)o.arc(0,0,31,0,7);else{o.arc(0,-3,31,Math.PI*.95,Math.PI*2.05);o.closePath()}});
-   if(front){rr(fx-20,-9,40,15,7,'#bde8ffaa');for(const d of[-9,9])circ(fx+d,-2,2.5,INK);o.beginPath();o.arc(fx,10,7,.3,2.84);o.lineWidth=3;o.stroke()}
-   o.restore();return;
-  }
   const look=-cs; // 1 = obličej míří k tobě
   if(V.girl){const t=turn(hx-36,hy-2+fl*3,0);tube([m,t],14,V.hair)}
   circ(m[0],m[1],28,V.skin);
@@ -367,671 +63,57 @@ function side(p,b){
  });
  parts.sort((x,y)=>y[0]-x[0]).forEach(x=>x[1]());
 }
-function bubble(c,text,x,y,w,side,fill='#fff'){
- c.save();c.font='bold 13px system-ui';c.textAlign='center';text=tr(text);const ja=LANGS[lang][0]==='ja';
- const lines=[''];for(const word of ja?[...text]:text.split(' ')){const t=(lines.at(-1)+(ja?'':' ')+word).trim();if(c.measureText(t).width>w-14&&lines.at(-1))lines.push(word);else lines[lines.length-1]=t}
- const hh=lines.length*16+12,top=y-hh/2;
- c.fillStyle=fill;c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.roundRect(x,top,w,hh,12);c.fill();c.stroke();
- const e=side>0?x:x+w;c.beginPath();c.moveTo(e+side,y-6);c.lineTo(e-side*10,y);c.lineTo(e+side,y+6);c.fill();c.stroke();
- c.fillStyle=INK;lines.forEach((l,i)=>c.fillText(l,x+w/2,top+18+i*16,w-8));c.restore();
-}
-// komentáře během letu
-function comment(dt){
- const a=s.air,g_=(m,f)=>V.girl?f:m,sayIt=t=>{s.side=s.x<-.3?1:s.x>.3?-1:s.side;if(lang&&!MAP.has(t))t='To je paráda!';s.bub=t;s.bt=2.8;s.quiet=0};
- s.bt-=dt;s.quiet+=dt;
- if(V.teen){
-  if(a&&!s.was.air)sayIt('Ty brďo, já fakt letím!');
-  else if(s.lost&&!s.was.lost)sayIt('Ne ne ne, motám se!!!');
-  else if(!s.lost&&s.was.lost)sayIt('Dobrý, mám to. To nikdo neviděl.');
-  else if(s.n>s.was.n)sayIt(s.n>=10?'Cože, už konec?':pick(['Easy!','Dáno na první dobrou!','Jsem borec, ne?'].map(t=>V.girl?t.replace('borec','dobrá'):t)));
-  else if(s.msg==='Náraz do skla!'&&s.was.msg!==s.msg)sayIt('Au! To sklo je nějak blízko.');
-  else if(s.quiet>6&&s.y>.5&&!s.lost)sayIt(pick(['Tohle je pecka!','Natočil to někdo?','Hustýýý!','Lepší než jakákoliv hra!','Kámoši mi to neuvěří.']));
+// přetržený kabel v obou rukou
+function cable(){
+ const sn=Math.sin(s.h),cs=Math.cos(s.h),fl=Math.sin(s.t*31)*Math.min(1,s.wind/60)*2,w=Math.sin(s.t*9)*4;
+ const hand=z=>{const d=70*cs-z*52*sn;return[70*sn+z*52*cs,2-fl-d*.14]};
+ let[a,b]=[hand(1),hand(-1)];if(a[0]>b[0])[a,b]=[b,a];
+ for(const[h,d]of[[a,-1],[b,1]]){
+  const end=[(a[0]+b[0])/2+d*13,50+w*d];
+  for(const[lw,col]of[[11,INK],[6,'#3d4650']]){o.lineWidth=lw;o.strokeStyle=col;o.beginPath();
+   o.moveTo(h[0]+d*46,h[1]+46-w);o.quadraticCurveTo(h[0]+d*30,h[1]+w,...h);o.quadraticCurveTo(h[0],h[1]+36,...end);o.stroke()}
+  ['#c1121f','#d98a3d','#2a7fde'].forEach((col,i)=>{o.lineWidth=2.5;o.strokeStyle=col;o.beginPath();o.moveTo(...end);o.lineTo(end[0]-d*(8+i%2*3),end[1]+(i-1)*7+w*.3);o.stroke()});
+  circ(h[0],h[1],9,V.skin);
  }
- else if(a&&!s.was.air)sayIt(T2('JÁ LÉTÁM! Koukej, já letím!!!','Páni, já opravdu letím!'));
- else if(s.lost&&!s.was.lost)sayIt(T2('UÁÁÁÁÁÁÁ! Točím se!!!','Uááá, ztrácím rovnováhu!'));
- else if(!s.lost&&s.was.lost)sayIt(T2('Uf! Už to zase mám!','Uf, už to mám pod kontrolou.'));
- else if(s.n>s.was.n)sayIt(s.n>=10?T2('Už konec? Ještě chvilku, prosím!','Škoda, že už je konec.'):T2(g_('JOOO! Dal jsem to!!!','JOOO! Dala jsem to!!!'),'Výborně, to vyšlo!'));
- else if(s.msg==='Náraz do skla!'&&s.was.msg!==s.msg)sayIt(T2('Au! Bum do skla!','Au, to bylo sklo!'));
- else if(s.quiet>6&&s.y>.5&&!s.lost)sayIt(pick(V.hero?['Superhrdina letííí!','Zachráním svět!','Podívej na moje superslipy, jak letí!','Mám supersílu!']:V.child?['Juchůůů!!!','Jsem superhrdina!','Ještě výš! Ještě!','To je nejlepší den!',g_('Jsem jako pták! Viděl jsi to?','Jsem jako pták! Viděla bych tak celý den!'),'Jupííí, to lechtá v bříšku!']:['To je paráda!','Ten vítr má pořádnou sílu.','Skvělý pocit!','Tohle musím zopakovat.']));
- if(a&&!s.lost){const wl=waveLine();if(wl)sayIt(wl)}
- s.was={air:a,lost:s.lost,n:s.n,msg:s.msg};
+ sparks((a[0]+b[0])/2,50,w);
 }
-// malá postava pro pohled shora (hlava míří nahoru)
-function mini(p){
- const f=V.fit[1]<1?.85:V.fit[1]>1?1.25:1,legs=p<2?1:.6;o.lineCap=o.lineJoin='round';
- for(const d of[-1,1]){tube([[d*8,18],[d*24,18+40*legs],[d*28,18+62*legs]],16*f,V.color);tube([[d*14,-24],[d*42,-26],[d*46,-56]],14*f,V.color);circ(d*46,-58,8,V.skin)}
- tube([[0,18],[0,-24]],34*f,V.color);
- if(V.hero)circ(0,14,15,'#e63946');
- circ(0,-48,23,V.color);
- if(p===1)rr(-16,-58,32,14,7,'#bde8ff');
-}
-// ---------- výhled z okna: Praha, denní doba a počasí ----------
-function weather(){const mon=new Date(2027,0,1+st.day).getMonth();return{season:[0,0,1,1,1,2,2,2,3,3,3,0][mon],v:(Math.imul(st.day+1,2654435761)>>>16)&1}}
-const rn=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
-const views={};
-// ---------- oblečení podle počasí ----------
-function makeWear(child,teen,r=Math.random){
- const{season:q,v}=weather(),rain=(q===1&&v===1)||(q===2&&v===1)||(q===3&&v===0),p=a=>a[r()*a.length|0];
- const w={color:p(['#d7263d','#1b6ca8','#f49d37','#5b8c5a','#7b4b94','#2e4057','#e75a7c']),type:'hoodie',child:child&&!teen};
- if(q===0){w.type='jacket';w.overall=w.child&&r()<.5;w.hat=w.child?'bobble':r()<.5?'beanie':null}
- else if(rain){if(w.child||(teen&&r()<.5)){w.type='raincoat';w.color=p(['#ffd23f','#ff6f59','#43c59e']);w.hood=true}else w.umbrella=p(['#222a35','#c1121f','#1b6ca8'])}
- else if(q===2)w.type=r()<.5?'tee':'tank';
- return w;
-}
-// trup a kapuce (před hlavou), k = šířka (z boku užší)
-function zipper(x,y0,y1,tip=y1){
- o.lineCap='butt';o.strokeStyle=INK;o.lineWidth=5;o.beginPath();o.moveTo(x,y0);o.lineTo(x,y1);o.stroke();
- o.strokeStyle='#e8eef0';o.lineWidth=3;o.setLineDash([2,2]);o.stroke();o.setLineDash([]);o.lineCap='round';
- rr(x-3,tip-2,6,11,2,'#cfd8dc');
-}
-const hasCoat=()=>V.wear&&['jacket','hoodie','raincoat'].includes(V.wear.type);
-function wearBody(w,k){
- if(w.type==='tank')rr(-27*k,-138,54*k,72,10,w.color);
- if(w.type==='jacket'){rr(-30*k,-143,60*k,82,14,w.color);o.strokeStyle=INK;o.lineWidth=2;for(const y of[-118,-96]){o.beginPath();o.moveTo(-30*k,y);o.lineTo(30*k,y);o.stroke()}rr(-18*k,-147,36*k,11,5,'#eee')}
- if(w.type==='hoodie'){circ(k<1?-12:0,-145,18,w.color);rr(-28*k,-142,56*k,80,15,w.color);rr(-18*k,-98,36*k,18,6,w.color)}
- if(w.type==='raincoat')shape(w.color,()=>{o.moveTo(-28*k,-142);o.lineTo(28*k,-142);o.lineTo(40*k,-46);o.lineTo(-40*k,-46);o.closePath()});
- if(k===1&&['jacket','hoodie','raincoat'].includes(w.type)){const z=V.cz??1,py=-72-64*z;if(z<1)shape(V.shirt,()=>{o.moveTo(0,py);o.lineTo(-14*(1-z)-2,-141);o.lineTo(14*(1-z)+2,-141);o.closePath()});zipper(0,-66,py)}
- if(w.hood)circ(k<1?-6:0,-171,37,w.color);
-}
-// čepice a deštník (před obličejem)
-function wearTop(w,handX){
- if(w.hat){shape(w.color,()=>{o.arc(0,-181,30,Math.PI,0);o.closePath()});rr(-32,-185,64,10,4,'#f4f4f4');if(w.hat==='bobble')circ(0,-214,12,'#f4f4f4')}
- if(w.umbrella){o.strokeStyle=INK;o.lineWidth=4;o.beginPath();o.moveTo(handX,-78);o.lineTo(handX,-228);o.stroke();shape(w.umbrella,()=>{o.arc(handX*.4,-218,62,Math.PI,0);o.closePath()})}
-}
-// ---------- lidé na chodníku ----------
-let waver=null;
-function passers(c,x,y,w,hh){
- const{season:q,v}=weather(),rain=(q===1&&v===1)||(q===2&&v===1)||(q===3&&v===0),night=st.min<430||st.min>(q===0?990:1200);
- const keep=[V,o];o=c;c.save();c.beginPath();c.rect(x,y,w,hh);c.clip();
- for(let i=0;i<4;i++){
-  const T=15+i*3.7,t=(now+i*6.3)/T,n=Math.floor(t),p=t-n,seed=i*97+n*13.7;let j=0;const r=()=>rn(seed+ ++j);
-  if(r()>(night?.35:rain?.6:.85))continue;
-  const watch=i===0&&!night&&r()<.6,kind=r(),child=watch?r()<.8:kind<.3,teen=!child&&kind<.5,dir=r()<.5?1:-1;
-  const ride=(q===1||q===2)&&!rain&&!watch&&r()<.45?['bike','skates','board'][r()*3|0]:null,run=!ride&&!watch&&r()<(rain?.6:.2);
-  V={dress:0,coat:1,helm:0,girl:r()<.5,skin:['#ffd7b5','#f1bd91','#c98e62','#8d5a3b'][r()*4|0],hair:['#4a2c1a','#e0a830','#222222','#b5471f'][r()*4|0],shirt:'#9ad1d4',fit:[0,1],wear:makeWear(child,teen,r),pace:ride==='board'?0:ride==='skates'?.55:run?1.7:1};
-  const k=hh*(child?.17:teen?.21:.23)/205;let a=-.1+1.2*p;
-  if(watch){
-   const stop=r()<.5?.28:.72,ph=p<.35?p/.35:p>.7?(p-.7)/.3:null;
-   if(ph===null){waver={id:n,t:now,child};o.save();person(x+stop*w,y+hh*.97,k*1.3,0,true,{arm:2.5+Math.sin(now*9)*.35,leg:.08});o.restore();continue}
-   const from=dir>0?-.1:1.1,to=dir>0?1.1:-.1;a=p<.35?from+(stop-from)*ph:stop+(to-stop)*ph;
-  }else if(dir<0)a=1-a;
-  const px=x+a*w,py=y+hh*(.935+i*.012),lift=ride?(ride==='bike'?24:9)*k:0;
-  if(ride==='bike'){o.lineWidth=Math.max(1,4*k);o.strokeStyle=INK;for(const d of[-48,48]){o.beginPath();o.arc(px+d*k,py-28*k,28*k,0,7);o.stroke()}o.strokeStyle='#c1121f';o.beginPath();o.moveTo(px-48*k,py-28*k);o.lineTo(px,py-68*k);o.lineTo(px+48*k*dir,py-28*k);o.lineTo(px+40*k*dir,py-100*k);o.stroke()}
-  walker(px,py-lift,k,dir);
-  o=c;
-  if(ride==='board'||ride==='skates'){o.fillStyle=INK;if(ride==='board')o.fillRect(px-42*k,py-9*k,84*k,5*k+1);for(const d of[-28,-10,10,28]){o.beginPath();o.arc(px+d*k,py-2*k,Math.max(.8,5*k),0,7);o.fill()}}
+// elektrický oblouk ve výbojích + žhavé jiskry, které strhává proud vzduchu
+const FX={p:[],t:0,next:.15,end:0};
+function sparks(x,y,w){
+ const dt=Math.max(0,Math.min(.05,s.t-FX.t));FX.t=s.t;
+ const add=(n)=>{for(let i=0;i<n;i++){const q=Math.random()*Math.PI*2,v=40+Math.random()*170,life=.15+Math.random()*.55;FX.p.push({x,y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,life,max:life,r:.6+Math.random()*1.4})}};
+ if(s.t>=FX.next){FX.end=s.t+.08+Math.random()*.22;FX.next=FX.end+.15+Math.random()*.9;add(18+Math.random()*28|0)}
+ const on=s.t<FX.end||still;
+ if(still&&!FX.p.length){add(30);for(const p of FX.p){p.x+=p.vx*.15;p.y+=p.vy*.15}}
+ if(on&&Math.random()<.4)add(2);
+ o.save();o.lineCap=o.lineJoin='round';
+ if(on){
+  const gl=o.createRadialGradient(x,y,0,x,y,34);gl.addColorStop(0,'rgba(255,255,255,.95)');gl.addColorStop(.25,'rgba(130,190,255,.7)');gl.addColorStop(1,'rgba(90,140,255,0)');o.fillStyle=gl;o.beginPath();o.arc(x,y,34,0,7);o.fill();
+  const bolt=(x0,y0,x1,y1,j)=>{const pts=[[x0,y0]];for(let i=1;i<7;i++){const f=i/7;pts.push([x0+(x1-x0)*f+(Math.random()-.5)*j,y0+(y1-y0)*f+(Math.random()-.5)*j])}pts.push([x1,y1]);
+   for(const[lw,col]of[[4,'rgba(70,120,255,.75)'],[1.4,'#fff']]){o.lineWidth=lw;o.strokeStyle=col;o.shadowColor='#4d8dff';o.shadowBlur=12;o.beginPath();pts.forEach(v=>o.lineTo(...v));o.stroke()}};
+  for(let i=0;i<2;i++)bolt(x-7,y-w*.7,x+7,y+w*.7,9);
+  bolt(x,y,x+(Math.random()-.5)*46,y+(Math.random()-.5)*40,8);
  }
- c.restore();[V,o]=keep;
-}
-let waved=-1;
-function waveLine(){
- if(!waver||now-waver.t>.5||waver.id===waved)return null;waved=waver.id;if(lang)return'Někdo nám mává z chodníku.';const kid=waver.child?'to dítě':'ten pán';
- return V.teen?pick(['Hele, mává mi někdo z chodníku!','Čau tam venku!']):V.child?pick([`Hele, ${kid} mi mává! Ahoooj!`,'Koukejte, mám diváky!!!','Ahoj tam venku! Vidíš mě?']):pick(['Podívejte, máme diváka.','Někdo nám mává z chodníku.']);
-}
-function view(c,x,y,w,hh){
- const key=Math.round(w)+'x'+Math.round(hh),d=Math.min(1.5,devicePixelRatio||1),t=performance.now();
- let k=views[key];
- if(!k){const cn=document.createElement('canvas');cn.width=Math.max(1,Math.round(w*d));cn.height=Math.max(1,Math.round(hh*d));k=views[key]={cn,t:-1e9}}
- if(t-k.t>80){k.t=t;const q=k.cn.getContext('2d');q.setTransform(d,0,0,d,0,0);paintView(q,0,0,w,hh)}
- c.drawImage(k.cn,x,y,w,hh);
- passers(c,x,y,w,hh);
-}
-function paintView(c,x,y,w,hh){
- const{season:q,v}=weather(),m=st.min,[rise,set]=[[478,985],[435,1035],[380,1080],[375,1195],[320,1240],[295,1275],[315,1265],[355,1220],[395,1165],[445,1095],[430,975],[480,962]][new Date(2027,0,1+st.day).getMonth()],cl=a=>Math.max(0,Math.min(1,a));
- const light=cl((m-rise+40)/80)*cl((set+40-m)/80),dawn=Math.max(0,1-Math.min(Math.abs(m-rise),Math.abs(m-set))/70),dk=light<.5;
- const snow=q===0&&v===0,white=q===0,rain=(q===1&&v===1)||(q===2&&v===1)||(q===3&&v===0),storm=rain&&q>1,heat=q===2&&v===0,dull=snow||rain,wind=q===3?(v?1:4):storm?3:.4;
- const X=a=>x+a*w,Y=b=>y+b*hh,u=Math.min(w,hh)/100;
- const grd=(a,b,cols)=>{const g_=c.createLinearGradient(0,Y(a),0,Y(b));cols.forEach((k,i)=>g_.addColorStop(i/(cols.length-1),k));return g_};
- const rect=(a,b,d,e,col)=>{c.fillStyle=col;c.fillRect(X(a),Y(b),d*w,e*hh)},ball=(a,b,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(X(a),Y(b),Math.max(.3,r),0,7);c.fill()};
- const poly=(col,pts)=>{c.fillStyle=col;c.beginPath();pts.forEach(([a,b],i)=>c[i?'lineTo':'moveTo'](X(a),Y(b)));c.fill()};
- const ridge=(top,amp,col,seed)=>{const p=[[0,1]];for(let i=0;i<=24;i++){const a=i/24;p.push([a,top+Math.sin(a*5+seed)*amp+Math.sin(a*13+seed*3)*amp*.35])}p.push([1,1]);poly(col,p)};
- c.save();c.beginPath();c.rect(x,y,w,hh);c.clip();
- // obloha, slunce, mraky
- c.fillStyle=grd(0,.5,dk?['#050a1f',dawn>.2?'#d9786a':'#24335c']:storm?['#333c47','#77818b']:dull?['#8d99a5','#d3dade']:dawn>.2?['#5c7fb8','#ffb981']:heat?['#2b83d6','#f3e6c4']:['#3f8fd4','#cfe8f8']);c.fillRect(x,y,w,hh);
- if(dk&&!dull)for(let i=0;i<50;i++)ball(rn(i),rn(i+99)*.35,.5+rn(i+7)*.6,'#ffffffcc');
- if(!dull){const t=cl((m-rise)/(set-rise)),sx=dk?.82:.08+.84*t,sy=dk?.1:.34-.26*Math.sin(t*Math.PI),gl=c.createRadialGradient(X(sx),Y(sy),1,X(sx),Y(sy),24*u);gl.addColorStop(0,dk?'#dfe6ff88':'#fff6c8cc');gl.addColorStop(1,'#fff6c800');c.fillStyle=gl;c.fillRect(x,y,w,hh);ball(sx,sy,(heat?6:4.5)*u,dk?'#eef0e0':'#fff8d0')}
- for(let k=0;k<(dull?9:4);k++){const a=((rn(k+3)+now*.006*wind)%1.4)-.2,b=.05+rn(k+11)*.18;for(let j=0;j<9;j++)ball(a+(rn(k*9+j)-.5)*.2,b+(rn(k*7+j+1)-.5)*.05,(4+rn(j+k)*6)*u,storm?'#4b545ecc':dull?'#c5ccd3bb':dk?'#3a466888':'#ffffff99')}
- // vzdálené kopce v oparu a Hradčany
- ridge(.4,.025,white?'#c3cfda':dk?'#1b2545':'#9db2c4',1);
- ridge(.47,.02,white?'#dfe7ec':dk?'#151e36':q===3?'#a1936f':'#7e9a82',4);
- const stone=dk?'#3a3f66':'#b9b0ac',rf=white?'#e9eef2':dk?'#2a2238':'#9c5a48';
- rect(.14,.415,.34,.045,stone);poly(rf,[[.135,.415],[.16,.395],[.46,.395],[.485,.415]]);
- for(let i=0;i<22;i++)rect(.15+i*.0145,.428,.005,.012,dk&&rn(i)>.5?'#ffd87a':'#6d6872');
- rect(.25,.36,.11,.05,dk?'#4a4668':'#8d8590');
- for(const[a,t,d]of[[.255,.29,.016],[.28,.29,.016],[.34,.265,.022],[.19,.355,.012],[.43,.365,.012]]){rect(a,t+.045,d,.4-t,dk?'#4a4668':'#857d88');poly(dk?'#232142':'#47655f',[[a-.004,t+.047],[a+d/2,t-.015],[a+d+.004,t+.047]])}
- // město pod kopcem: vzdálenější domy menší a bledší
- for(let r=0;r<7;r++){const t=.485+r*.031,sc_=.55+r*.11;c.globalAlpha=.72+r*.047;
-  for(let i=0,a=-.02;a<1;i++){const n=r*60+i,d=(.025+rn(n)*.035)*sc_,e=(.02+rn(n+1)*.028)*sc_,b=t+rn(n+2)*.012;
-   rect(a,b,d,e+.02,dk?'#232a46':['#e6d3b3','#d8b49a','#cfd0c4','#efe4cf','#c9b6bd'][n%5]);
-   poly(white?'#f0f4f7':dk?'#161b30':['#a4503c','#b5634a','#7d4a45'][n%3],[[a-.003,b],[a+d*.25,b-e*.55],[a+d*.75,b-e*.55],[a+d+.003,b]]);
-   for(let j=0;j<2;j++)rect(a+d*(.2+j*.42),b+e*.3,d*.18,e*.35,dk&&rn(n+j+5)>.45?'#ffd56e':dk?'#141a30':'#6a7282');
-   if(rn(n+9)>.92&&r<5){rect(a,b-.055*sc_,.012*sc_,.06*sc_,dk?'#2b3050':'#b3a79c');poly(dk?'#161b30':'#3f5a55',[[a-.004,b-.055*sc_],[a+.006*sc_,b-.1*sc_],[a+.012*sc_+.004,b-.055*sc_]])}
-   a+=d+.004}}
- c.globalAlpha=1;
- // Vltava s Karlovým mostem
- c.fillStyle=grd(.66,.72,dk?['#1c2a4a','#0d1530']:white?['#b9ccd8','#8aa3b5']:['#9ec3d8','#4f7d9c']);c.fillRect(x,Y(.66),w,hh*.08);
- rect(.3,.672,.5,.012,dk?'#3b3a52':'#a59a8a');for(let i=0;i<9;i++){rect(.31+i*.058,.682,.012,.025,dk?'#2c2b40':'#857b6e');if(dk)ball(.315+i*.058,.668,1.2,'#ffd56e')}
- for(let i=0;i<30;i++)rect(rn(i+40)*.95,.69+rn(i+80)*.035,.02+rn(i)*.03,.002,dk?'#ffd56e55':'#ffffff66');
- // svah kopce se stromy a chodník nahoře
- const leaf=white?['#dfe6ea','#c3ced6','#f4f7f9']:q===3?['#b4661f','#c9962a','#7d5a24']:q===1?['#6ea64f','#8cbf62','#4f8a3f']:['#3d7a37','#2f6630','#579044'];
- ridge(.735,.01,white?'#d9e2e8':dk?'#10201c':q===3?'#6d6432':'#3f6b39',2);
- for(let i=0;i<90;i++)ball(rn(i+200),.73+rn(i+300)*.06,(1.5+rn(i)*3)*u,dk?['#0e1c1c','#142624'][i%2]:leaf[i%3]);
- rect(0,.785,1,.02,dk?'#3a3f48':'#8c877f');c.fillStyle=grd(.8,1,white?['#dfe7ec','#f7fafc']:dk?['#34363d','#4a4c55']:['#9c968d','#c2bcb1']);c.fillRect(x,Y(.8),w,hh*.21);
- c.strokeStyle=white?'#c3cfd8':'#00000022';c.lineWidth=1;for(let i=-6;i<=6;i++){c.beginPath();c.moveTo(X(.5+i*.09),Y(.8));c.lineTo(X(.5+i*.2),Y(1));c.stroke()}
- for(const b of[.84,.9,.97])rect(0,b,1,.003,'#00000022');
- // zábradlí nad svahem
- rect(0,.745,1,.006,'#2a2e33');for(let i=0;i<=26;i++)rect(i/26,.745,.004,.055,'#2a2e33');
- const shadow=(a,b,r)=>{c.fillStyle='#00000033';c.beginPath();c.ellipse(X(a),Y(b),r*w,r*w*.18,0,0,7);c.fill()};
- // strom mezi lavičkami
- const sw=Math.sin(now*1.8)*.006*wind;shadow(.5,.9,.14);
- const branch=(a,b,len,ang,t)=>{const e=a+Math.sin(ang)*len*hh/w+sw*(5-t)*.3,f=b-Math.cos(ang)*len;c.strokeStyle=dk?'#241a14':'#5a4030';c.lineCap='round';c.lineWidth=t*1.25*u;c.beginPath();c.moveTo(X(a),Y(b));c.lineTo(X(e),Y(f));c.stroke();
-  if(t>1){branch(e,f,len*.76,ang-.55,t-1);branch(e,f,len*.76,ang+.48,t-1)}
-  else if(white)ball(e,f,1.3*u,'#fff');else for(let j=0;j<6;j++){const n=Math.round(a*997+len*313+ang*71)+j;ball(e+(rn(n)-.5)*.07,f+(rn(n+1)-.5)*.07,(1.6+rn(n+2)*2)*u,q===1&&!v?['#ffd3e4','#ffacc9','#fff0f5'][j%3]:leaf[j%3])}};
- branch(.5,.9,.13,0,5);
- // lavičky
- for(const a of[.19,.66]){shadow(a+.075,.945,.09);
-  for(const d of[.012,.132]){rect(a+d,.83,.008,.11,'#1e2226');rect(a+d-.006,.93,.022,.008,'#1e2226')}
-  for(const[b,t]of[[.838,.016],[.861,.016],[.897,.022]]){rect(a,b,.152,t,dk?'#4d3320':'#9a6a3c');rect(a,b,.152,.004,white?'#fff':'#ffffff44')}}
- // pouliční lampy
- for(const a of[.09,.91]){shadow(a,.94,.035);rect(a-.005,.55,.01,.39,'#20252b');rect(a-.012,.9,.024,.04,'#20252b');rect(a-.016,.545,.032,.008,'#20252b');
-  poly(light<.6||storm?'#ffe9a0':'#cfdbe0',[[a-.018,.51],[a+.018,.51],[a+.011,.545],[a-.011,.545]]);poly('#20252b',[[a-.022,.51],[a,.485],[a+.022,.51]]);
-  if(light<.6||storm){const gl=c.createRadialGradient(X(a),Y(.53),1,X(a),Y(.53),32*u);gl.addColorStop(0,'#ffe29aaa');gl.addColorStop(1,'#ffe29a00');c.fillStyle=gl;c.fillRect(x,y,w,hh)}}
- if(light<1){c.fillStyle=`rgba(5,10,35,${(1-light)*.18})`;c.fillRect(x,y,w,hh)}
- // počasí
- if(snow)for(let i=0;i<110;i++)ball((rn(i)+Math.sin(now+i)*.015+1)%1,(rn(i+50)+now*(.05+rn(i+9)*.07))%1,.6+rn(i+3)*1.6,'#ffffffdd');
- if(rain){c.strokeStyle='#d5e6ff88';c.lineWidth=1;for(let i=0;i<110;i++){const a=X((rn(i)+now*.05*wind)%1),b=Y((rn(i+50)+now*(.8+rn(i)*.4))%1);c.beginPath();c.moveTo(a,b);c.lineTo(a+wind*2,b+10);c.stroke()}}
- if(q===3||(q===1&&!v))for(let i=0;i<(q===3?22:10);i++){c.fillStyle=q===1?'#ffc1d9':i%2?'#d9822b':'#a8461d';c.beginPath();c.ellipse(X((rn(i)+now*.03*wind)%1),Y((rn(i+50)+now*.06+Math.sin(now*2+i)*.02)%1),2.8,1.4,now*3+i,0,7);c.fill()}
- if(storm&&now%5<.12){rect(0,0,1,1,'#ffffff55');c.strokeStyle='#fffbd0';c.lineWidth=2;c.beginPath();c.moveTo(X(.72),y);for(let i=1;i<=6;i++)c.lineTo(X(.72+(rn(i)-.5)*.07),Y(i*.08));c.stroke()}
- if(heat&&!dk){rect(0,0,1,1,'#ffb3471a');c.strokeStyle='#ffffff44';c.lineWidth=1.5;for(let i=0;i<4;i++){c.beginPath();for(let a=0;a<=w;a+=6)c.lineTo(x+a,Y(.82+i*.04)+Math.sin(a*.09+now*5+i)*1.6);c.stroke()}}
- c.restore();
-}
-// okno ve zdi: hloubka, parapet, odlesk skla
-function windowAt(c,x,y,w,hh,vw=w,vh=hh){
- c.fillStyle='#6b2f22';c.fillRect(x-9,y-9,w+18,hh+16);c.fillStyle='#f4efe6';c.fillRect(x-5,y-5,w+10,hh+10);
- c.save();c.beginPath();c.rect(x,y,w,hh);c.clip();view(c,x-(vw-w)/2,y-(vh-hh)*.55,vw,vh);
- c.fillStyle='#ffffff1c';c.beginPath();c.moveTo(x+w*.12,y);c.lineTo(x+w*.3,y);c.lineTo(x+w*.05,y+hh);c.lineTo(x-w*.13,y+hh);c.fill();
- c.fillStyle='#00000040';c.fillRect(x,y,w,5);c.fillRect(x,y,4,hh);c.restore();
- c.fillStyle='#e9e1d2';c.fillRect(x-12,y+hh+4,w+24,8);c.fillStyle='#00000040';c.fillRect(x-12,y+hh+12,w+24,4);
-}
-// zimní výzdoba: girlanda se světýlky a stromeček
-function xmas(c,W,treeX,floor,size){
- if(weather().season!==0)return;
- const dot_=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()},cols=['#ff4b4b','#ffd23f','#4bd964','#4bb4ff'];
- const yy=x=>3+Math.abs(Math.sin(x/W*Math.PI*4))*18;
- c.strokeStyle='#1f5c32';c.lineWidth=7;c.beginPath();for(let x=0;x<=W;x+=6)c.lineTo(x,yy(x));c.stroke();
- for(let i=0,x=8;x<W;x+=17,i++){const on=(i+(now*2|0))%3;if(on){c.globalAlpha=.3;dot_(x,yy(x)+6,8,cols[i%4]);c.globalAlpha=1}dot_(x,yy(x)+6,3.5,on?cols[i%4]:'#776')}
- const S=size,Yt=t=>floor-S*t,half=t=>S*.43*Math.max(0,1-(t-.08)/.88);
- c.fillStyle='#5a3a22';c.fillRect(treeX-S*.06,floor-S*.14,S*.12,S*.14);
- for(const[b,t,r]of[[.1,.46,.43],[.28,.62,.36],[.45,.77,.28],[.6,.96,.21]]){c.fillStyle='#1f6b36';c.beginPath();c.moveTo(treeX-S*r,Yt(b));
-  for(let j=1;j<8;j++)c.lineTo(treeX-S*r+S*r*2*j/8,Yt(b)+(j%2?S*.025:-S*.004));c.lineTo(treeX+S*r,Yt(b));c.lineTo(treeX,Yt(t));c.fill()}
- // řetězy, ozdoby a světýlka rovnoměrně v řadách po celé šířce
- [.17,.31,.45,.59,.72].forEach((t,row)=>{
-  const hw=half(t)*.92,sag=S*.055,pt=a=>[treeX-hw+2*hw*a,Yt(t)+Math.sin(a*Math.PI)*sag-(a-.5)*S*.05*(row%2?1:-1)];
-  c.strokeStyle=row%2?'#e8e8f0':'#ffd23f';c.lineWidth=Math.max(1.5,S*.014);c.beginPath();for(let a=0;a<=1.001;a+=.05)c.lineTo(...pt(a));c.stroke();
-  const n=Math.max(2,5-row);
-  for(let j=0;j<n;j++){const[x,y]=pt((j+.5)/n),col=['#e63946','#2a7fde','#ffc83d','#c65bd0'][(j+row)%4],r=S*.028;
-   dot_(x,y+r*1.3,r,col);dot_(x-r*.35,y+r,r*.3,'#ffffffbb')}
-  for(let j=0;j<=n;j++){const[x,y]=pt(j/n),k=j+row+(now*2|0),col=cols[k%4];
-   const lr=Math.max(2,S*.016);if(k%3){c.globalAlpha=.3;dot_(x,y-S*.012,lr*2.3,col);c.globalAlpha=1}dot_(x,y-S*.012,Math.max(2,S*.016),k%3?col:'#fff8d0')}
- });
- c.fillStyle='#ffd23f';c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-1.571,r=size*(i%2?.035:.085);c.lineTo(treeX+Math.cos(a)*r,floor-size+Math.sin(a)*r)}c.fill();
-}
-function wall(c,W,hh){
- c.fillStyle='#d9b99b';c.fillRect(0,0,W,hh);
- for(let r=0,y=0;y<hh;r++,y+=16)for(let x=r%2?-20:0,i=0;x<W;x+=40,i++){c.fillStyle=['#b4553c','#a94a34','#bd6045'][(r+i*2)%3];c.fillRect(x+1,y+1,38,14)}
-}
-function room(W,H2,floor,tx,tw,open){
- // cihlová zeď
- o.fillStyle='#d9b99b';o.fillRect(0,0,W,floor);
- for(let r=0,y=0;y<floor;r++,y+=18)for(let x=r%2?-22:0;x<W;x+=44){o.fillStyle=['#b4553c','#a94a34','#bd6045'][(r*7+(x+22)/44*3|0)%3];o.fillRect(x+1,y+1,42,Math.min(16,floor-y-1))}
- o.fillStyle='#b98550';o.fillRect(0,floor,W,H2-floor);o.strokeStyle='#8a5f36';o.lineWidth=2;for(let x=0;x<W;x+=40){o.beginPath();o.moveTo(x,floor);o.lineTo(x-14,H2);o.stroke()}
- // věšáky se všemi střihy a barvami včetně superhrdinské
- const ry=Math.max(54,H2*.12),gap=(W-30)/7,m=Math.min(1,H2/500);
- rr(10,ry,W-20,6,3,'#777');
- [...COLORS,['hero','#2a7fde']].forEach((c,i)=>{const x=15+gap*(i+.5),w=[8,11,14][i%3]*m,y=ry+14;o.save();o.translate(x,ry+4);o.scale(1.22,1.22);o.translate(-x,-ry-4);
-  o.strokeStyle=INK;o.lineWidth=2;o.beginPath();o.moveTo(x,ry+4);o.lineTo(x,y);o.moveTo(x-w-5,y+5);o.lineTo(x,y);o.lineTo(x+w+5,y+5);o.stroke();
-  for(const d of[-1,1]){rr(x+d*(w+4)-3,y+5,6,30*m,3,c[1]);rr(x+d*w*.5-w*.45,y+32*m,w*.9,30*m,3,c[1])}
-  rr(x-w,y+5,2*w,34*m,5,c[1]);if(c[0]==='hero')rr(x-w,y+30*m,2*w,9*m,2,'#e63946');o.restore()});
- // police s helmami
- const hy=ry+115*m,hr=Math.min(17,W/22)*m;
- COLORS.forEach((c,i)=>{const x=W*.06+i*(W*.6/5.4)+hr/2;shape(c[1],()=>{o.arc(x,hy,hr,Math.PI,0);o.closePath()});rr(x-hr*.7,hy-hr*.55,hr*1.4,hr*.45,3,'#bde8ff')});
- rr(8,hy+1,W*.66,7,2,'#7a4f2a');
- // okno uprostřed zdi a plakát vedle
- const top=hy+22,ph=Math.min(120,H2*.24),wx=W*.37,ww=W*.28,wh=ph*1.18;
- windowAt(o,wx+9,top+6,ww-18,wh-14,ww*2.1,wh*1.15);
- const px=W*.035,pw=W*.31;rr(px,top,pw,ph,4,'#fff3c4');
- o.fillStyle='#b3261e';o.textAlign='center';o.font=`bold ${Math.round(Math.min(15,pw/8))}px system-ui`;o.fillText('Pojď si zalétat',px+pw/2,top+19,pw-8);
- o.fillStyle='#9fd8f2';o.fillRect(px+6,top+27,pw-12,ph-33);
- const keep=V;V={color:'#2fae60',fit:FITS[1],skin:'#f1bd91',hair:'#4a2c1a',shirt:'#9ad1d4',dress:1,zip:1,helm:1,strap:1};
- const pk=Math.min((pw-12)/190,(ph-34)/120),ks=s;s={h:2.45,t:0,th:0,wind:0,lost:false};
- o.save();o.translate(px+pw/2-6*pk,top+27+(ph-33)/2+4*pk);o.scale(pk,pk);side(0,0);o.restore();s=ks;V=keep;o.textAlign='left';
- // dveře do tunelu
- const dh=Math.min(235,H2*.52);rr(tx-6,floor-dh-6,tw+12,dh+6,6,'#6b4423');
- if(open)rr(tx,floor-dh,tw,dh,3,'#102f3f');else{rr(tx,floor-dh,tw,dh,3,'#8fa9b5');rr(tx+tw*.2,floor-dh+18,tw*.6,dh*.3,tw*.3,'#cdeefb');circ(tx+tw*.15,floor-dh*.45,5,'#ffc83d')}
- rr(tx+tw*.1,floor-dh-28,tw*.8,20,4,'#ffc83d');o.fillStyle=INK;o.font='bold 12px system-ui';o.textAlign='center';o.fillText('TUNEL',tx+tw/2,floor-dh-14);o.textAlign='left';
- // teplé světlo ze dvou lamp
- for(const lx of[W*.25,W*.75]){const gl=o.createRadialGradient(lx,0,5,lx,0,H2*.75);gl.addColorStop(0,'rgba(255,214,140,.42)');gl.addColorStop(1,'rgba(255,214,140,0)');o.fillStyle=gl;o.fillRect(0,0,W,H2);rr(lx-20,-6,40,16,8,'#ffc83d')}
- const ts=Math.max(120,floor+28-(Math.max(54,H2*.12)+115*Math.min(1,H2/500)+22+Math.min(120,H2*.24)));xmas(o,W,ts*.43+2,floor+10,ts);
-}
-function size(cn,w,hh){w=Math.round(w);hh=Math.round(hh);
- if(cn.width!==w||cn.height!==hh){cn.width=w;cn.height=hh}else{const q=cn.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,hh)}}
-// chůze z boku (dir 1 = doprava, -1 = doleva)
-function walker(x,y,k,dir){
- const on=V.dress>=.5,f=on?(V.fit[1]<1?.85:V.fit[1]>1?1.22:1):1,shirt=on?V.color:V.coat&&V.wear&&V.wear.type!=='tank'?V.wear.color:V.coat&&V.wear?V.skin:V.shirt,legs=on?V.color:V.coat&&V.wear&&V.wear.overall?V.wear.color:'#4f6fa8',sw=Math.sin(now*8*(V.pace??1))*(V.pace===0?0:1),wr=V.coat&&!on?V.wear:null;
- o.save();o.translate(x,y);o.scale(dir*k,k);o.lineCap=o.lineJoin='round';
- const leg=d=>{const a=sw*d*.45,kx=Math.sin(a)*34,ky=-72+Math.cos(a)*34,b=a-(sw*d<0?.5:.1),fx=kx+Math.sin(b)*32,fy=ky+Math.cos(b)*32;tube([[0,-74],[kx,ky],[fx,fy]],17*f,legs);rr(fx-9,fy-4,28,13,6,'#555')};
- const arm=d=>{const a=-sw*d*.55,ex=Math.sin(a)*30,ey=-128+Math.cos(a)*30,hx=ex+Math.sin(a+.35)*27,hy=ey+Math.cos(a+.35)*27;tube([[0,-128],[ex,ey],[hx,hy]],14*f,shirt);circ(hx,hy,8,V.skin)};
- arm(-1);leg(-1);
- tube([[0,-126],[0,-80]],36*f,shirt);if(wr)wearBody(wr,.7);if(wr&&hasCoat())zipper(20,-80,-126);
- if(on&&V.hero){rr(-19*f,-88,38*f,22,8,'#e63946');rr(-19*f,-91,38*f,8,3,'#ffc83d')}
- leg(1);
- if(V.girl)tube([[-16,-178],[-30,-158+sw*3],[-32,-140]],15,V.hair);
- circ(0,-168,28,V.skin);
- shape(V.hair,()=>{o.arc(-2,-171,29,Math.PI*.7,Math.PI*1.8);o.closePath()});
- circ(14,-171,3,INK);o.strokeStyle=INK;o.lineWidth=3;o.beginPath();o.arc(14,-157,7,.3,2.3);o.stroke();
- if(V.helm>=1){shape(V.color,()=>{o.arc(-1,-174,34,Math.PI*.8,Math.PI*1.98);o.closePath()});rr(6,-179,28,14,6,'#bde8ff99');o.lineWidth=4;o.strokeStyle=INK;o.beginPath();o.moveTo(-14,-164);o.quadraticCurveTo(-4,-138,14,-144);o.stroke()}
- if(wr)wearTop(wr,26);arm(1);o.restore();
-}
-function scene(){
- const W=cv.clientWidth,H2=cv.clientHeight,d=Math.min(2,devicePixelRatio||1),e=now-t0;
- size(cv,W*d,H2*d);o.setTransform(d,0,0,d,0,0);
- const floor=H2-$('act').offsetHeight-74,k=sceneK(W,floor+28);
- o.fillStyle='#b98550';o.fillRect(0,0,W,H2);
- const tx=W*.67,tw=W*.3;
- room(W,floor+28,floor,tx,tw,mode==='enter'||(mode==='back'&&e<2));
- let x=W*.32,walk=0,y=floor,cheer=false,sz=1;
- if(mode==='arrive'){x=-50+(W*.32+50)*Math.min(1,e/2);walk=1;if(e>2)intro()}
- if(mode==='dress'){V.dress=Math.min(1,e/2);V.zip=Math.max(0,Math.min(1,(e-2.3)/1.5));
-  if(e>4.3){go('wait');talk((V.hero?'„WAU!!! Modrá kombinéza a červené slipy! Jsem SUPERHRDINA!“ ':'')+'Zip je zapnutý. Teď helma.',[['Podat helmu',()=>{go('helmet');me(T2('Nasaď si helmu a zapni pásek.','Nasaďte si helmu a zapněte pásek.'))}]])}}
- if(mode==='helmet'){V.helm=Math.min(1,e/1.6);V.strap=Math.max(0,Math.min(1,(e-1.9)/1.2));
-  if(e>3.6){go('joy');talk(V.teen?`„Hustý! Tak jdeme na to, ne?“`:V.child?`„JÁ BUDU LÉTAT! JÁ BUDU LÉTAT! JÁ BUDU LÉTAT!“`:`„Sedí to skvěle. Už se nemůžu dočkat!“`,[['Vstup do tunelu',()=>{go('enter');me(T2('Pojď dovnitř!','Pojďte dovnitř.'))}]])}}
- if(mode==='joy'&&V.child&&!V.teen){y-=Math.abs(Math.sin(e*6))*40*k;cheer=true;o.fillStyle='#b3261e';o.font='bold 20px system-ui';o.textAlign='center';}
- if(mode==='enter'){const q=Math.min(1,e/2.5);x=W*.32+(tx+tw/2-W*.32)*q;walk=q<1;sz=1-q*.35;y-=q*14;if(e>3)return fly()}
- if(mode==='back'){const q=Math.min(1,e/2);x=tx+tw/2+(W*.32-tx-tw/2)*q;walk=q<1?-1:0;if(e>2.2)takeHelm()}
- if(mode==='unhelm'){V.strap=Math.max(0,1-e);V.helm=e<1.2?1:Math.max(0,1-(e-1.2)/1.2);if(e>2.6)takeSuit()}
- if(mode==='undress'){V.zip=Math.max(0,1-e/1.5);V.dress=e<1.7?1:Math.max(0,1-(e-1.7)/1.8);if(e>3.8)thanks()}
- if(mode==='pay'&&e>2.5){V.coat=1;if(hasCoat()){V.ca=V.cz=0;go('encoat')}else go('leave')}
- if(mode==='decoat'){V.cz=Math.max(0,1-e);V.ca=Math.max(0,Math.min(1,2.2-e));if(e>2.4){V.coat=0;go('dress')}}
- if(mode==='encoat'){V.ca=Math.min(1,e);V.cz=Math.max(0,Math.min(1,e-1.2));if(e>2.5)go('leave')}
- if(mode==='leave'){const q=e/3;x=W*.32-(W*.32+90)*q;walk=-1;if(q>1)return next()}
- person(x,y,k*sz,walk,cheer);
- tag(o,6,6);
- if(mode==='pay'){const q=Math.min(1,e/1.8),bx=x+30+q*W*.2,by=floor-90*k+q*60;rr(bx,by,64,32,5,'#8fd694');o.fillStyle=INK;o.font='bold 15px system-ui';o.textAlign='center';o.fillText(price()+' Kč',bx+32,by+21);o.textAlign='left'}
- const wl=waveLine();if(wl){V.wl=wl;V.wlt=now+2.8}
- if(!bub&&V.wlt>now&&mode!=='enter'&&mode!=='arrive')bubble(o,V.wl,x+45*k,y-150*k,Math.min(190,W-x-45*k-8),1);
- if(mine)bubble(o,mine,16,floor+36,Math.min(260,W-32),1,'#bfe4ff');
- if(bub&&mode!=='arrive'&&mode!=='enter')bubble(o,bub,x+45*k,y-150*k,Math.min(190,W-x-45*k-8),1);
-}
-let last=0;
-// ---------- dny a ukládání ----------
-const KEY='vetrny-tunel-dny',OPEN=360,CLOSE=1200;
-let st={day:0,min:OPEN,done:0,pts:0,kc:0,log:[],end:null},canSave=true;
-try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.log))st={...st,...v}}catch(e){canSave=false}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st));canSave=true}catch(e){canSave=false}}
-save();
-const dateOf=d=>new Date(2027,0,1+d).toLocaleDateString(['cs-CZ','en-GB','de-DE','es-ES','fr-FR','it-IT','pl-PL','ja-JP','uk-UA'][lang]);
-const row=r=>`${dateOf(r.day)}\nLetci: ${r.done} · Body: ${r.pts} · Vyděláno: ${r.kc} Kč`;
-function record(){
- st.done++;st.pts+=s.score;st.kc+=price();cash=st.kc;
- save();
-}
-// ve 20:00 se zavírá: rozlétaný letec dolétá, další už nepřijde
-function endDay(){st.end={day:st.day,done:st.done,pts:st.pts,kc:st.kc};st.log.push(st.end);st.day++;st.done=st.pts=st.kc=0;st.min=OPEN;save()}
-function next(){if(!st.end&&st.min>=CLOSE)endDay();st.end?summary():visitor()}
-function clock(){const m=Math.floor(st.min);return `${m/60|0}:${String(m%60).padStart(2,'0')}`}
-function tag(c,x,y){c.font='bold 13px system-ui';c.textAlign='left';c.fillStyle='#000b';c.fillRect(x,y,88,40);c.fillStyle='#fff';c.fillText('🕒 '+clock(),x+5,y+16);c.font='12px system-ui';c.fillText(dateOf(st.day),x+5,y+33)}
-function panel(title,btns){$('sc').className='menu score';sc(true);go('menu');$('say').style.fontSize='';talk(title,btns)}
-// shrnutí dne: stejná průhledná obrazovka s letcem jako pauza
-function summary(){
- go('sum');$('sc').className='menu';sc(true);$('say').hidden=true;$('act').innerHTML='';
- openPause();$('pz').className='day';$('ptxt').textContent=`🌙 Den skončil!\n${row(st.end)}`;
-}
-function score(){
- const today=`Dnes (rozehráno)\n${row(st)} `;
- panel(['🏆 SKÓRE',today,...st.log.slice().reverse().map(row)].join('\n\n')+(canSave?'':'\n\nPostup se v tomto prohlížeči nedaří ukládat.'),[['Zpět',toMenu]]);
- let col;do col=pick(COLORS)[1];while(col===warnColor);warnColor=col;
- WV={cup:true,color:col,fit:pick(FITS),girl:Math.random()<.5,skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f'])};
- $('sc').className='menu score warn';
-}
-const hasProgress=()=>st.day>0||st.min>OPEN||st.done>0||st.log.length>0;
-function newGame(){st={day:0,min:OPEN,done:0,pts:0,kc:0,log:[],end:null};cash=0;save();load()}
-function play(){count=st.done;next()}
-// načítací obrazovka s otáčejícím se letcem, pokaždé v jiné výstroji
-let lastColor;
-let after;
-const toMenu=()=>load(menu);
-let loadLabel;
-function load(then=play,label='Načítání'){
- loadLabel=label;
- after=then;sc(true);
- let c;do c=pick(COLORS);while(c===lastColor);lastColor=c;
- const hero=Math.random()<.2;
- V={color:hero?COLORS[1][1]:c[1],hero,fit:pick(FITS),girl:Math.random()<.5,skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f'])};
- go('load');$('sc').className='menu';$('say').hidden=true;$('act').innerHTML='';
-}
-function loadScene(){
- const W=cv.clientWidth,H2=cv.clientHeight,d=Math.min(2,devicePixelRatio||1),e=now-t0;
- size(cv,W*d,H2*d);o.setTransform(d,0,0,d,0,0);
- const bg=o.createLinearGradient(0,0,0,H2);bg.addColorStop(0,'#071a26');bg.addColorStop(1,'#1c5670');o.fillStyle=bg;o.fillRect(0,0,W,H2);
- o.strokeStyle='#bef0ff55';o.lineWidth=2;for(let i=0;i<30;i++){const x=(i*71)%W,y=H2-(now*300+i*97)%(H2+40);o.beginPath();o.moveTo(x,y);o.lineTo(x,y+30);o.stroke()}
- const keep=s,k=Math.min(W/240,H2/360);s={h:now*2,t:now,th:0,wind:50,lost:false};
- o.save();o.translate(W/2,H2*.42+Math.sin(now*3)*8);o.scale(k,k);side(0,0);o.restore();s=keep;
- o.fillStyle='#fff';o.font='bold 24px system-ui';o.textAlign='left';o.textAlign='center';o.fillText(tr(loadLabel)+'.'.repeat(1+(e*3|0)%3),W/2,H2*.42+110*k,W-24);o.textAlign='left';
- if(e>(after===play?3:1.5))after();
-}
-function menu(){$('sc').className='menu';sc(true);go('menu');for(const n in keys)keys[n]=0;
- $('say').style.fontSize='';talk(`VĚTRNÝ TUNEL`,[['Pokračovat',()=>load()],['Nová hra',()=>hasProgress()?warnNew('⚠️ Opravdu začít novou hru?\n\nSmaže se veškerý dosavadní postup včetně historie ve skóre. Nejde to vrátit.',[['Smazat a začít',newGame],['Zpět',toMenu]]):newGame()],['Skóre',()=>load(score)],['Nastavení',()=>load(settings)]]);$('act').children[0].disabled=!hasProgress()}
-const CAST=COLORS.slice(0,4).map((c,i)=>({color:c[1],fit:FITS[i%3],girl:i%2,skin:['#ffd7b5','#c98e62','#f1bd91','#8d5a3b'][i],hair:['#4a2c1a','#222222','#e0a830','#b5471f'][i],shirt:'#9ad1d4',dress:1,zip:1,helm:1,strap:1}));
-// upozornění na novou hru: letec v sit fly s výstražnou cedulí
-let WV,warnColor;
-function warnNew(text,btns){
- let col;do col=pick(COLORS)[1];while(col===warnColor);warnColor=col;
- WV={color:col,fit:pick(FITS),girl:Math.random()<.5,skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f'])};
- panel(text,btns);$('sc').className='menu score warn';
-}
-function warnFlyer(W,H2){
- const keep=[V,s],k=WV.flags?Math.min(W/290,H2*.26/150):Math.min(W/230,H2*(WV.cup?.36:WV.book||WV.laptop?.24:.3)/200);V=WV;s={h:Math.PI,t:now,th:0,wind:50,lost:false};
- o.save();o.translate(W/2-(V.flags||V.cup||V.book||V.laptop?0:15*k),H2*(V.flags?.24:V.cup?.28:V.book||V.laptop?.19:.3)+Math.sin(now*3)*6);o.scale(k,k);side(V.cup||V.flags?0:2,0);
- if(V.flags){ // v každé ruce nakloněná vlajka, kolmo k tyčce
-  for(const d of[-1,1]){const hx=d*52,ux=d*.34,uy=-.94;tube([[hx,16],[hx+ux*95,12+uy*95]],5,'#b98550');circ(hx,12,9,V.skin);
-   o.save();o.translate(hx+ux*95,12+uy*95);o.rotate(d*.35);const i=V.flags[d<0?0:1];flag(o,i,d>0?0:-56,0,56,36);o.restore()}
- }else if(V.gear){ // velké ozubené kolo
-  shape('#9aa8b2',()=>{for(let i=0;i<40;i++){const a=i/40*Math.PI*2,r=(i%4<2)?50:39;o.lineTo(Math.cos(a)*r,-100+Math.sin(a)*r)}o.closePath()});
-  circ(0,-100,25,'#c3cfd6');circ(0,-100,11,'#5b6870');for(const d of[-1,1])circ(d*10,-53,9,V.skin);
- }else if(V.cup){ // pohár v rukou nad hlavou
-  o.lineWidth=5;o.strokeStyle='#d99a00';for(const d of[-1,1]){o.beginPath();o.arc(d*25,-100,13,0,7);o.stroke()}
-  rr(-6,-78,12,20,3,'#ffc83d');rr(-17,-62,34,10,3,'#a8741a');
-  shape('#ffd23f',()=>{o.moveTo(-28,-118);o.lineTo(28,-118);o.quadraticCurveTo(26,-74,0,-74);o.quadraticCurveTo(-26,-74,-28,-118);o.closePath()});
-  o.fillStyle='#fff8';o.fillRect(-18,-112,7,24);for(const d of[-1,1])circ(d*9,-53,9,V.skin);
- }else if(V.book){ // rozevřený návod ze zadní strany
-  for(const d of[-1,1])shape('#eeeadf',()=>{o.moveTo(0,-38);o.lineTo(d*48,-43);o.lineTo(d*48,8);o.lineTo(0,13);o.closePath()});
-  for(const d of[-1,1])circ(d*48,-14,8,V.skin);
- }else if(V.laptop){ // notebook zezadu
-  rr(-36,-42,72,44,5,'#b9c4cc');circ(0,-20,6,'#e8eef2');rr(-36,2,72,6,2,'#8b969e');for(const d of[-1,1])circ(d*37,-8,8,V.skin);
- }else{ // výstražná cedule
-  const x=50,y=-105;o.lineWidth=6;o.strokeStyle='#5a3a22';o.beginPath();o.moveTo(x,-31);o.lineTo(x,y);o.stroke();
-  shape('#ffd23f',()=>{o.moveTo(x,y-66);o.lineTo(x+38,y);o.lineTo(x-38,y);o.closePath()});
-  o.fillStyle=INK;o.fillRect(x-4,y-44,8,24);circ(x,y-11,3.5,INK);circ(50,-31,9,V.skin);
+ o.shadowColor='#ff8a00';o.shadowBlur=6;
+ FX.p=FX.p.filter(p=>(p.life-=dt)>0);
+ for(const p of FX.p){
+  p.vx*=1-2*dt;p.vy+=(120-330)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+  const f=p.life/p.max,tx=p.x-p.vx*.035,ty=p.y-p.vy*.035;
+  o.lineWidth=p.r*(.5+f)+1;o.strokeStyle=f>.4?'#ff9d00':'#d93a00';o.beginPath();o.moveTo(tx,ty);o.lineTo(p.x,p.y);o.stroke();
+  if(f>.4){o.lineWidth=p.r*f;o.strokeStyle=f>.7?'#fff':'#ffe866';o.stroke()}
  }
- o.restore();[V,s]=keep;
+ o.restore();
 }
-// ---------- návod ----------
-const HELP=`JAK SE HRAJE
-1. Přijde zákazník. Zeptej se ho, jakou chce kombinézu.
-2. Klepni na barvu, vyber střih a klepni na Podat kombinézu.
-3. Podej mu helmu a pošli ho do tunelu.
-4. V tunelu pomalu posouvej posuvník Ventilátor doprava. Letec se zvedne.
-5. Splň 10 úkolů. Pak se tunel sám vypne a zákazník zaplatí.
-
-TLAČÍTKA PŘI LETU
-Ventilátor: doprava fouká víc, doleva míň.
-▲ Vpřed: letec letí dopředu.
-▼ Vzad: letec letí dozadu.
-◀ Úkrok: letec se posune doleva.
-Úkrok ▶: letec se posune doprava.
-↺ Otočka: letec se točí doleva.
-Otočka ↻: letec se točí doprava.
-⤒ Stoupat: letec se roztáhne a letí nahoru.
-⤓ Klesat: letec se prohne a letí dolů.
-Výběr polohy (Na břiše, Na zádech, Sit fly, Head down): změní, jak letec letí.
-☰: zastaví hru.
-
-Směry jsou z pohledu letce. Když se otočí, Vpřed míří jinam.
-
-ÚKOLY
-Kruh: dostaň letce dovnitř a vydrž.
-Hvězda: doleť k ní. Pomůže ti malý pohled shora.
-Otočka: v kruhu se otoč dokola.
-Štítek dole ti vždy poradí, co máš udělat. Zelené DRŽ! znamená správně.
-
-KDYŽ SE LETEC MOTÁ
-Pusť všechna tlačítka a drž jen Klesat, dokud se nesrovná.
-Tlačítka nemačkej prudce a rychle za sebou.`;
-const HELP_PC=`OVLÁDÁNÍ NA POČÍTAČI
-Klávesu drž, dokud chceš, aby se letec hýbal.
-
-+ : víc větru
-− : méně větru
-W : letět dopředu
-S : letět dozadu
-Q : posun doleva
-E : posun doprava
-A : otočka doleva
-D : otočka doprava
-Šipka nahoru : stoupat
-Šipka dolů : klesat
-
-Myší vybíráš polohu letu, barvy a ostatní tlačítka. Posuvník Ventilátor můžeš také táhnout myší.`;
-const HELPS=[["HOW TO PLAY\n\nGive the guest a suit and helmet and send them into the tunnel. Move the Fan slider right until they lift off. Complete 10 tasks.\n\n▲▼ forward, back\n◀▶ slide sideways\n↺↻ turn\n⤒ rise, ⤓ sink\n☰ pause\n\nSpinning? Hold only ⤓.", "Keys: + − wind, W S forward/back, Q E slide, A D turn, ↑ ↓ rise/sink."], ["SO WIRD GESPIELT\n\nGib dem Gast Anzug und Helm und schick ihn in den Windkanal. Schieb den Gebläse-Regler nach rechts, bis er abhebt. Erfülle 10 Aufgaben.\n\n▲▼ vor, zurück\n◀▶ seitwärts\n↺↻ drehen\n⤒ steigen, ⤓ sinken\n☰ Pause\n\nEr trudelt? Nur ⤓ halten.", "Tasten: + − Wind, W S vor/zurück, Q E seitwärts, A D drehen, ↑ ↓ steigen/sinken."], ["CÓMO JUGAR\n\nDa al cliente el mono y el casco y envíalo al túnel. Mueve el control Ventilador a la derecha hasta que despegue. Cumple 10 tareas.\n\n▲▼ avanzar, atrás\n◀▶ de lado\n↺↻ girar\n⤒ subir, ⤓ bajar\n☰ pausa\n\n¿Da vueltas? Mantén solo ⤓.", "Teclas: + − viento, W S avanzar/atrás, Q E de lado, A D girar, ↑ ↓ subir/bajar."], ["COMMENT JOUER\n\nDonne la combinaison et le casque au client et envoie-le dans la soufflerie. Pousse le curseur Ventilateur à droite jusqu’au décollage. Réussis 10 missions.\n\n▲▼ avant, arrière\n◀▶ sur le côté\n↺↻ tourner\n⤒ monter, ⤓ descendre\n☰ pause\n\nIl tourbillonne ? Tiens seulement ⤓.", "Touches : + − vent, W S avant/arrière, Q E côté, A D tourner, ↑ ↓ monter/descendre."], ["COME SI GIOCA\n\nDai al cliente tuta e casco e mandalo nel tunnel. Sposta il cursore Ventola a destra finché decolla. Completa 10 compiti.\n\n▲▼ avanti, indietro\n◀▶ di lato\n↺↻ girare\n⤒ salire, ⤓ scendere\n☰ pausa\n\nGira senza controllo? Tieni solo ⤓.", "Tasti: + − vento, W S avanti/indietro, Q E di lato, A D girare, ↑ ↓ salire/scendere."], ["JAK GRAĆ\n\nDaj klientowi kombinezon i kask i wyślij go do tunelu. Przesuwaj suwak Wentylator w prawo, aż się uniesie. Wykonaj 10 zadań.\n\n▲▼ przód, tył\n◀▶ w bok\n↺↻ obrót\n⤒ w górę, ⤓ w dół\n☰ pauza\n\nKręci się? Trzymaj tylko ⤓.", "Klawisze: + − wiatr, W S przód/tył, Q E w bok, A D obrót, ↑ ↓ góra/dół."], ["遊び方\n\nお客にスーツとヘルメットを渡して風洞へ。送風機のスライダーを右へ動かすと浮きます。10個の課題をこなそう。\n\n▲▼ 前後\n◀▶ 横移動\n↺↻ 回転\n⤒ 上昇、⤓ 下降\n☰ 一時停止\n\n回ってしまったら⤓だけ押す。", "キー：+ − 風、W S 前後、Q E 横、A D 回転、↑ ↓ 上下。"], ["ЯК ГРАТИ\n\nДай клієнту комбінезон і шолом та відправ у трубу. Пересувай повзунок Вентилятор праворуч, доки він не злетить. Виконай 10 завдань.\n\n▲▼ вперед, назад\n◀▶ убік\n↺↻ поворот\n⤒ вгору, ⤓ вниз\n☰ пауза\n\nКрутиться? Тримай лише ⤓.", "Клавіші: + − вітер, W S вперед/назад, Q E убік, A D поворот, ↑ ↓ вгору/вниз."]];
-function help(pc){
- let col;do col=pick(COLORS)[1];while(col===warnColor);warnColor=col;
- WV={book:!pc,laptop:pc,color:col,fit:pick(FITS),girl:Math.random()<.5,skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f'])};
- panel(lang?HELPS[lang-1][pc?1:0]:pc?HELP_PC:HELP,pc?[['Zpět',()=>help(false)]]:[['Jak létat na počítači',()=>help(true)],['Zpět',settings]]);
- $('sc').className='menu score warn help';$('say').style.fontSize='';$('say').scrollTop=0;
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fit(c){const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const q=c.getContext('2d');q.setTransform(d,0,0,d,0,0);q.clearRect(0,0,w,h);return[q,w,h]}
+function frame(ms){
+ const now=still?0:ms/1000;s.t=now;
+ let[g,W,H]=fit($('bg'));g.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--air');g.lineWidth=2;
+ for(let i=0;i<24;i++){const x=18+(i*67)%Math.max(1,W-36),y=H-((now*190+i*91)%(H+30));g.beginPath();g.moveTo(x,y);g.lineTo(x,y+22);g.stroke()}
+ [o,W,H]=fit($('c'));const k=Math.min(W/240,H/190);o.lineCap=o.lineJoin='round';
+ o.translate(W/2-16*k,H/2-4*k+Math.sin(now*3)*8);o.scale(k,k);side(0,0);cable();
+ if(!still)requestAnimationFrame(frame);
 }
-// nastavení: letec na břiše s velkým ozubeným kolem
-function settings(){
- let col;do col=pick(COLORS)[1];while(col===warnColor);warnColor=col;
- WV={gear:true,cup:true,color:col,fit:pick(FITS),girl:Math.random()<.5,skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f'])};
- panel('NASTAVENÍ',[['Jazyk',languages],['Jak létat',()=>help(false)],['Zpět',toMenu]]);
- $('sc').className='menu score warn';$('say').style.fontSize='';
-}
-// ---------- jazyky ----------
-const LANGS=[['cs','Čeština'],['en','English'],['de','Deutsch'],['es','Español'],['fr','Français'],['it','Italiano'],['pl','Polski'],['ja','日本語'],['uk','Українська']];
-const DICT=`VĚTRNÝ TUNEL|WIND TUNNEL|WINDKANAL|TÚNEL DE VIENTO|SOUFFLERIE|GALLERIA DEL VENTO|TUNEL WIATROWY|風洞|АЕРОТРУБА
-Pokračovat|Continue|Weiter|Continuar|Continuer|Continua|Kontynuuj|続ける|Продовжити
-Nová hra|New game|Neues Spiel|Nueva partida|Nouvelle partie|Nuova partita|Nowa gra|新しいゲーム|Нова гра
-Nastavení|Settings|Einstellungen|Ajustes|Réglages|Impostazioni|Ustawienia|設定|Налаштування
-NASTAVENÍ|SETTINGS|EINSTELLUNGEN|AJUSTES|RÉGLAGES|IMPOSTAZIONI|USTAWIENIA|設定|НАЛАШТУВАННЯ
-Skóre|Score|Punktestand|Puntuación|Score|Punteggio|Wyniki|スコア|Рахунок
-SKÓRE|SCORE|PUNKTESTAND|PUNTUACIÓN|SCORE|PUNTEGGIO|WYNIKI|スコア|РАХУНОК
-Jazyk|Language|Sprache|Idioma|Langue|Lingua|Język|言語|Мова
-JAZYK|LANGUAGE|SPRACHE|IDIOMA|LANGUE|LINGUA|JĘZYK|言語|МОВА
-Jak létat|How to fly|Flugschule|Cómo volar|Comment voler|Come volare|Jak latać|飛び方|Як літати
-Potvrdit|Confirm|Bestätigen|Confirmar|Valider|Conferma|Potwierdź|決定|Підтвердити
-Zpět|Back|Zurück|Atrás|Retour|Indietro|Wstecz|戻る|Назад
-Načítání|Loading|Laden|Cargando|Chargement|Caricamento|Ładowanie|読み込み中|Завантаження
-Nastavuji jazyk|Setting language|Sprache wird eingestellt|Cambiando idioma|Changement de langue|Cambio lingua|Ustawianie języka|言語を設定中|Зміна мови
-Menu|Menu|Menü|Menú|Menu|Menu|Menu|メニュー|Меню
-Restartovat|Restart|Neustart|Reiniciar|Recommencer|Ricomincia|Od nowa|やり直す|Заново
-Další den|Next day|Nächster Tag|Día siguiente|Jour suivant|Giorno dopo|Następny dzień|次の日|Наступний день
-Smazat a začít|Delete and start|Löschen und starten|Borrar y empezar|Effacer et commencer|Cancella e inizia|Usuń i zacznij|消して始める|Стерти й почати
-Vítr km/h|Wind km/h|Wind km/h|Viento km/h|Vent km/h|Vento km/h|Wiatr km/h|風速 km/h|Вітер км/год
-Vznášení|Hover|Schweben|Flotar|Sustentation|Sostentamento|Zawis|浮遊|Зависання
-Výška m|Height m|Höhe m|Altura m|Hauteur m|Altezza m|Wysokość m|高さ m|Висота м
-Body|Points|Punkte|Puntos|Points|Punti|Punkty|得点|Бали
-Ventilátor|Fan|Gebläse|Ventilador|Ventilateur|Ventola|Wentylator|送風機|Вентилятор
-Na břiše|Belly|Bauchlage|Boca abajo|Sur le ventre|Di pancia|Na brzuchu|腹ばい|На животі
-Na zádech|Back fly|Rückenlage|De espaldas|Sur le dos|Di schiena|Na plecach|背面|На спині
-▲ Vpřed|▲ Forward|▲ Vor|▲ Avanzar|▲ Avant|▲ Avanti|▲ Przód|▲ 前へ|▲ Вперед
-▼ Vzad|▼ Back|▼ Zurück|▼ Atrás|▼ Arrière|▼ Indietro|▼ Tył|▼ 後ろへ|▼ Назад
-◀ Úkrok|◀ Slide|◀ Seitwärts|◀ Lado|◀ Côté|◀ Lato|◀ W bok|◀ 左へ|◀ Вбік
-Úkrok ▶|Slide ▶|Seitwärts ▶|Lado ▶|Côté ▶|Lato ▶|W bok ▶|右へ ▶|Вбік ▶
-↺ Otočka|↺ Turn|↺ Drehen|↺ Giro|↺ Tourner|↺ Gira|↺ Obrót|↺ 回転|↺ Поворот
-Otočka ↻|Turn ↻|Drehen ↻|Giro ↻|Tourner ↻|Gira ↻|Obrót ↻|回転 ↻|Поворот ↻
-⤒ Stoupat|⤒ Rise|⤒ Steigen|⤒ Subir|⤒ Monter|⤒ Sali|⤒ W górę|⤒ 上昇|⤒ Вгору
-⤓ Klesat|⤓ Sink|⤓ Sinken|⤓ Bajar|⤓ Descendre|⤓ Scendi|⤓ W dół|⤓ 下降|⤓ Вниз
-Stabilita|Stability|Stabilität|Estabilidad|Stabilité|Stabilità|Stabilność|安定|Стійкість
-shora|top view|von oben|desde arriba|vue du dessus|dall’alto|z góry|上から|згори
-DRŽ!|HOLD!|HALTEN!|¡MANTÉN!|TIENS !|TIENI!|TRZYMAJ!|キープ！|ТРИМАЙ!
-drž!|hold!|halten!|¡mantén!|tiens !|tieni!|trzymaj!|キープ！|тримай!
-výš ↑|higher ↑|höher ↑|más alto ↑|plus haut ↑|più su ↑|wyżej ↑|もっと上 ↑|вище ↑
-níž ↓|lower ↓|tiefer ↓|más bajo ↓|plus bas ↓|più giù ↓|niżej ↓|もっと下 ↓|нижче ↓
-do středu|to the centre|zur Mitte|al centro|au centre|al centro|do środka|中央へ|до центру
-přidej vítr|more wind|mehr Wind|más viento|plus de vent|più vento|więcej wiatru|風を強く|додай вітру
-Srovnej se|Level out|Ausrichten|Nivélate|Redresse-toi|Raddrizzati|Wyrównaj|姿勢を戻せ|Вирівняйся
-Úkol #/#|Task #/#|Aufgabe #/#|Tarea #/#|Mission #/#|Compito #/#|Zadanie #/#|課題 #/#|Завдання #/#
-Vydrž na břiše v kruhu (# m)|Hold belly in the ring (# m)|Bauchlage im Ring halten (# m)|Aguanta boca abajo en el aro (# m)|Tiens sur le ventre dans l’anneau (# m)|Resta di pancia nel cerchio (# m)|Utrzymaj się na brzuchu w kole (# m)|腹ばいで輪にとどまる (# m)|Тримайся на животі в колі (# м)
-Vydrž na zádech v kruhu (# m)|Hold back fly in the ring (# m)|Rückenlage im Ring halten (# m)|Aguanta de espaldas en el aro (# m)|Tiens sur le dos dans l’anneau (# m)|Resta di schiena nel cerchio (# m)|Utrzymaj się na plecach w kole (# m)|背面で輪にとどまる (# m)|Тримайся на спині в колі (# м)
-Vydrž v sit fly v kruhu (# m)|Hold sit fly in the ring (# m)|Sit Fly im Ring halten (# m)|Aguanta en sit fly en el aro (# m)|Tiens en sit fly dans l’anneau (# m)|Resta in sit fly nel cerchio (# m)|Utrzymaj sit fly w kole (# m)|シットフライで輪にとどまる (# m)|Тримай sit fly у колі (# м)
-Vydrž v head down v kruhu (# m)|Hold head down in the ring (# m)|Head Down im Ring halten (# m)|Aguanta en head down en el aro (# m)|Tiens en head down dans l’anneau (# m)|Resta in head down nel cerchio (# m)|Utrzymaj head down w kole (# m)|ヘッドダウンで輪にとどまる (# m)|Тримай head down у колі (# м)
-Otočka 360° v kruhu (# m)|360° turn in the ring (# m)|360°-Drehung im Ring (# m)|Giro de 360° en el aro (# m)|Tour à 360° dans l’anneau (# m)|Giro a 360° nel cerchio (# m)|Obrót 360° w kole (# m)|輪の中で360°回転 (# m)|Оберт 360° у колі (# м)
-Podat kombinézu|Hand over suit|Anzug geben|Dar el mono|Donner la combinaison|Dai la tuta|Podaj kombinezon|スーツを渡す|Подати комбінезон
-Podat helmu|Hand over helmet|Helm geben|Dar el casco|Donner le casque|Dai il casco|Podaj kask|ヘルメットを渡す|Подати шолом
-Vstup do tunelu|Enter the tunnel|In den Windkanal|Entrar al túnel|Entrer dans la soufflerie|Entra nel tunnel|Wejdź do tunelu|風洞に入る|Увійти в трубу
-Převzít helmu|Take helmet|Helm nehmen|Recoger el casco|Reprendre le casque|Ritira il casco|Odbierz kask|ヘルメットを受け取る|Забрати шолом
-Převzít kombinézu|Take suit|Anzug nehmen|Recoger el mono|Reprendre la combinaison|Ritira la tuta|Odbierz kombinezon|スーツを受け取る|Забрати комбінезон
-Přijmout # Kč|Accept # Kč|# Kč annehmen|Cobrar # Kč|Encaisser # Kč|Incassa # Kč|Przyjmij # Kč|# Kčを受け取る|Прийняти # Kč
-drž ↓|hold ↓|halte ↓|mantén ↓|tiens ↓|tieni ↓|trzymaj ↓|↓を押す|тримай ↓
-otoč se ↻|turn around ↻|dreh dich ↻|gira ↻|tourne ↻|girati ↻|obróć się ↻|回転 ↻|обернись ↻
-přepni polohu|change position|Lage wechseln|cambia de postura|change de position|cambia posizione|zmień pozycję|姿勢を変える|зміни позу
-jsi nízko|too low|zu tief|muy bajo|trop bas|troppo basso|za nisko|低すぎる|занизько
-jsi vysoko|too high|zu hoch|muy alto|trop haut|troppo alto|za wysoko|高すぎる|зависоко
-jsi mimo střed|off centre|nicht in der Mitte|fuera del centro|décentré|fuori centro|poza środkem|中央からずれている|не по центру
-Dobrý den, chci si zalétat! Je mi # let, vážím # kg a měřím # cm.|Hello, I want to fly! I’m #, I weigh # kg and I’m # cm tall.|Hallo, ich will fliegen! Ich bin # Jahre, # kg und # cm.|¡Hola, quiero volar! Tengo # años, peso # kg y mido # cm.|Bonjour, je veux voler ! J’ai # ans, je pèse # kg et je mesure # cm.|Ciao, voglio volare! Ho # anni, peso # kg e sono alto # cm.|Dzień dobry, chcę polatać! Mam # lat, ważę # kg i mam # cm.|こんにちは、飛びたいです！#歳、#kg、#cmです。|Добрий день, хочу політати! Мені # років, вага # кг, зріст # см.
-Chci tuhle:|I’d like:|Ich möchte:|Quiero:|Je voudrais :|Vorrei:|Poproszę:|これがいい：|Хочу:
-Červenou|Red|Rot|Rojo|Rouge|Rosso|Czerwony|赤|Червоний
-Modrou|Blue|Blau|Azul|Bleu|Blu|Niebieski|青|Синій
-Zelenou|Green|Grün|Verde|Vert|Verde|Zielony|緑|Зелений
-Žlutou|Yellow|Gelb|Amarillo|Jaune|Giallo|Żółty|黄色|Жовтий
-Fialovou|Purple|Lila|Morado|Violet|Viola|Fioletowy|紫|Фіолетовий
-Oranžovou|Orange|Orange|Naranja|Orange|Arancione|Pomarańczowy|オレンジ|Помаранчевий
-Přiléhavou|Tight|Eng|Ajustado|Ajustée|Aderente|Obcisły|ぴったり|Облягаючий
-Normální|Regular|Normal|Normal|Normale|Normale|Normalny|普通|Звичайний
-Volnou|Loose|Weit|Holgado|Ample|Larga|Luźny|ゆったり|Вільний
-Jakou kombinézu chceš?|Which suit would you like?|Welchen Anzug möchtest du?|¿Qué mono quieres?|Quelle combinaison veux-tu ?|Quale tuta vuoi?|Jaki chcesz kombinezon?|どのスーツがいい？|Який комбінезон хочеш?
-Obleč si ji a zapni zip.|Put it on and zip it up.|Zieh ihn an und mach den Reißverschluss zu.|Póntelo y sube la cremallera.|Enfile-la et ferme la fermeture.|Indossala e chiudi la zip.|Załóż go i zapnij zamek.|着てファスナーを閉めてね。|Одягни й застібни блискавку.
-Nasaď si helmu a zapni pásek.|Put on the helmet and fasten the strap.|Helm auf und Riemen zu.|Ponte el casco y abrocha la correa.|Mets le casque et attache la sangle.|Metti il casco e allaccia il cinturino.|Załóż kask i zapnij pasek.|ヘルメットをかぶってベルトを締めてね。|Одягни шолом і застібни ремінець.
-Pojď dovnitř!|Come in!|Komm rein!|¡Pasa!|Entre !|Entra!|Wchodź!|中へどうぞ！|Заходь!
-Nejdřív vyberu barvu.|I’ll pick a colour first.|Erst die Farbe wählen.|Primero elijo el color.|D’abord la couleur.|Prima scelgo il colore.|Najpierw wybiorę kolor.|まず色を選ぼう。|Спершу виберу колір.
-To bohužel není ono. Chci # a #.|That’s not the one.|Das ist nicht der richtige.|Ese no es.|Ce n’est pas la bonne.|Non è quella.|To nie ten.|それじゃないです。|Це не те.
-Sedí to skvěle. Už se nemůžu dočkat!|It fits great. I can’t wait!|Passt super. Ich kann’s kaum erwarten!|Me queda genial. ¡Qué ganas!|Elle me va bien. J’ai hâte !|Calza benissimo. Non vedo l’ora!|Leży świetnie. Nie mogę się doczekać!|ぴったり。待ちきれない！|Сидить чудово. Не можу дочекатися!
-Bylo to skvělé. Tady je helma.|That was great. Here’s the helmet.|Das war toll. Hier ist der Helm.|Ha sido genial. Toma el casco.|C’était génial. Voici le casque.|È stato fantastico. Ecco il casco.|Było super. Proszę kask.|最高でした。ヘルメットです。|Було чудово. Ось шолом.
-A teď kombinéza.|And now the suit.|Und jetzt der Anzug.|Y ahora el mono.|Et la combinaison.|E ora la tuta.|A teraz kombinezon.|次はスーツ。|А тепер комбінезон.
-Moc vám děkuji za krásný zážitek.|Thank you for a wonderful experience.|Vielen Dank für das Erlebnis.|Muchas gracias por la experiencia.|Merci pour ce beau moment.|Grazie per la bella esperienza.|Dziękuję za wspaniałe przeżycie.|素敵な体験をありがとう。|Дякую за чудові враження.
-Prosím, tady jsou peníze. Na shledanou!|Here’s the money. Goodbye!|Hier ist das Geld. Tschüss!|Aquí tiene el dinero. ¡Adiós!|Voici l’argent. Au revoir !|Ecco i soldi. Arrivederci!|Proszę, oto pieniądze. Do widzenia!|お代です。さようなら！|Ось гроші. До побачення!
-⚠️ Opravdu začít novou hru?|⚠️ Really start a new game?|⚠️ Wirklich neu beginnen?|⚠️ ¿Empezar de nuevo?|⚠️ Vraiment recommencer ?|⚠️ Iniziare davvero da capo?|⚠️ Na pewno nowa gra?|⚠️ 新しく始めますか？|⚠️ Почати нову гру?
-Smaže se veškerý dosavadní postup včetně historie ve skóre. Nejde to vrátit.|All progress and score history will be deleted. This can’t be undone.|Fortschritt und Punkte werden gelöscht. Unwiderruflich.|Se borrará todo el progreso. No se puede deshacer.|Toute la progression sera effacée. Irréversible.|Tutti i progressi saranno cancellati. Irreversibile.|Cały postęp zostanie usunięty. Nie można cofnąć.|記録はすべて消えます。元に戻せません。|Увесь прогрес буде стерто. Це незворотно.
-🌙 Den skončil!|🌙 Day over!|🌙 Tag beendet!|🌙 ¡Fin del día!|🌙 Journée terminée !|🌙 Giornata finita!|🌙 Koniec dnia!|🌙 今日は終了！|🌙 День закінчено!
-🏆 SKÓRE|🏆 SCORE|🏆 PUNKTE|🏆 PUNTUACIÓN|🏆 SCORE|🏆 PUNTEGGIO|🏆 WYNIKI|🏆 スコア|🏆 РАХУНОК
-Dnes (rozehráno)|Today (in progress)|Heute (läuft)|Hoy (en curso)|Aujourd’hui (en cours)|Oggi (in corso)|Dziś (w toku)|今日（プレイ中）|Сьогодні (триває)
-Letci|Flyers|Flieger|Voladores|Clients|Clienti|Lotnicy|お客|Льотчики
-Vyděláno|Earned|Verdient|Ganado|Gagné|Guadagno|Zarobek|売上|Зароблено
-Pojď si zalétat|Come and fly|Komm fliegen|Ven a volar|Viens voler|Vieni a volare|Chodź polatać|飛びに来てね|Приходь літати
-JÁ LÉTÁM! Koukej, já letím!!!|I’M FLYING!|ICH FLIEGE!|¡ESTOY VOLANDO!|JE VOLE !|STO VOLANDO!|JA LECĘ!|飛んでる！|Я ЛЕЧУ!
-UÁÁÁÁÁÁÁ! Točím se!!!|WHOAAA! I’m spinning!|WAAAH! Ich drehe mich!|¡UAAAH! ¡Doy vueltas!|WAAAH ! Je tourne !|UAAAH! Giro!|AAAA! Kręcę się!|うわああ！回ってる！|УАААА! Кручуся!
-Uf! Už to zase mám!|Phew! Got it!|Puh! Geschafft!|¡Uf! ¡Ya está!|Ouf ! C’est bon !|Uff! Ci sono!|Uff! Już dobrze!|ふう、戻った！|Ух! Вийшло!
-Výborně, to vyšlo!|Yes, I did it!|Ja, geschafft!|¡Sí, lo logré!|Oui, réussi !|Sì, fatto!|Tak, udało się!|やった！|Так, вдалося!
-Škoda, že už je konec.|Over already?|Schon vorbei?|¿Ya terminó?|Déjà fini ?|Già finito?|Już koniec?|もう終わり？|Вже кінець?
-Au, to bylo sklo!|Ouch, the glass!|Aua, die Scheibe!|¡Ay, el cristal!|Aïe, la vitre !|Ahi, il vetro!|Au, szyba!|痛っ、ガラス！|Ай, скло!
-To je paráda!|This is awesome!|Das ist super!|¡Qué pasada!|C’est génial !|Che spettacolo!|Ale super!|最高！|Це круто!
-Někdo nám mává z chodníku.|Someone’s waving at us!|Jemand winkt uns!|¡Alguien nos saluda!|Quelqu’un nous salue !|Qualcuno ci saluta!|Ktoś nam macha!|誰かが手を振ってる！|Хтось нам махає!
-WAU!!! Modrá kombinéza a červené slipy! Jsem SUPERHRDINA!|WOW!!! I’m a SUPERHERO!|WOW!!! Ich bin ein SUPERHELD!|¡¡¡GUAU!!! ¡Soy un SUPERHÉROE!|WAOUH !!! Je suis un SUPER-HÉROS !|WOW!!! Sono un SUPEREROE!|WOW!!! Jestem SUPERBOHATEREM!|わあ！スーパーヒーローだ！|ВАУ!!! Я СУПЕРГЕРОЙ!
-🦸 Superhrdinský set (+# Kč)|🦸 Superhero set (+# Kč)|🦸 Heldenset (+# Kč)|🦸 Set superhéroe (+# Kč)|🦸 Set super-héros (+# Kč)|🦸 Set supereroe (+# Kč)|🦸 Strój bohatera (+# Kč)|🦸 ヒーローセット (+# Kč)|🦸 Набір героя (+# Kč)
-Já chci ten superhrdinský set!|I want the superhero set!|Ich will das Heldenset!|¡Quiero el set de superhéroe!|Je veux le set super-héros !|Voglio il set supereroe!|Chcę strój bohatera!|ヒーローセットがいい！|Хочу набір героя!
-Superhrdinský set nechci, jen obyčejnou.|No superhero set, just a normal one.|Kein Heldenset, bitte normal.|Sin set, uno normal.|Pas de set, une normale.|Niente set, una normale.|Bez stroju, zwykły.|普通のがいいです。|Без набору, звичайний.
-TUNEL|TUNNEL|TUNNEL|TÚNEL|TUNNEL|TUNNEL|TUNEL|風洞|ТРУБА
-Jak létat na počítači|Flying on a computer|Am Computer fliegen|Volar en el ordenador|Voler sur ordinateur|Volare al computer|Latanie na komputerze|パソコンでの操作|Політ на комп’ютері
-Popoleť vpřed ke hvězdě (# m)|Fly forward to the star (# m)|Vor zum Stern (# m)|Avanza a la estrella (# m)|Avance vers l’étoile (# m)|Avanti alla stella (# m)|Leć w przód do gwiazdy (# m)|前の星へ (# m)|Вперед до зірки (# м)
-Popoleť vzad ke hvězdě (# m)|Fly back to the star (# m)|Zurück zum Stern (# m)|Retrocede a la estrella (# m)|Recule vers l’étoile (# m)|Indietro alla stella (# m)|Leć w tył do gwiazdy (# m)|後ろの星へ (# m)|Назад до зірки (# м)
-Popoleť úkrokem vlevo ke hvězdě (# m)|Slide left to the star (# m)|Links zum Stern (# m)|A la izquierda, a la estrella (# m)|À gauche vers l’étoile (# m)|A sinistra alla stella (# m)|W lewo do gwiazdy (# m)|左の星へ (# m)|Ліворуч до зірки (# м)
-Popoleť úkrokem vpravo ke hvězdě (# m)|Slide right to the star (# m)|Rechts zum Stern (# m)|A la derecha, a la estrella (# m)|À droite vers l’étoile (# m)|A destra alla stella (# m)|W prawo do gwiazdy (# m)|右の星へ (# m)|Праворуч до зірки (# м)
-drž ▲ Vpřed|hold ▲|halte ▲|mantén ▲|tiens ▲|tieni ▲|trzymaj ▲|▲を押す|тримай ▲
-drž ▼ Vzad|hold ▼|halte ▼|mantén ▼|tiens ▼|tieni ▼|trzymaj ▼|▼を押す|тримай ▼
-drž ◀ Úkrok|hold ◀|halte ◀|mantén ◀|tiens ◀|tieni ◀|trzymaj ◀|◀を押す|тримай ◀
-drž Úkrok ▶|hold ▶|halte ▶|mantén ▶|tiens ▶|tieni ▶|trzymaj ▶|▶を押す|тримай ▶
-vzlétni|take off|abheben|despega|décolle|decolla|wystartuj|離陸して|злети
-Náraz do skla!|You hit the glass!|Gegen die Scheibe!|¡Choque con el cristal!|Choc contre la vitre !|Urto col vetro!|Uderzenie w szybę!|ガラスに衝突！|Удар об скло!
-Splněno! +#|Done! +#|Geschafft! +#|¡Hecho! +#|Réussi ! +#|Fatto! +#|Zaliczone! +#|クリア！+#|Виконано! +#
-Ztráta stability! Pusť ostatní a drž ↓ Klesat (prohnout).|Unstable! Hold only ↓.|Instabil! Nur ↓ halten.|¡Inestable! Mantén solo ↓.|Instable ! Tiens seulement ↓.|Instabile! Tieni solo ↓.|Brak równowagi! Trzymaj tylko ↓.|不安定！↓だけ押して。|Втрата рівноваги! Тримай лише ↓.
-Máš to zpátky pod kontrolou!|Back in control!|Wieder unter Kontrolle!|¡Controlado!|Maîtrise retrouvée !|Di nuovo sotto controllo!|Znów pod kontrolą!|立て直した！|Контроль повернуто!
-Ahoj! Pomalu přidej vítr.|Hi! Add wind slowly.|Hallo! Wind langsam erhöhen.|¡Hola! Sube el viento despacio.|Salut ! Augmente le vent doucement.|Ciao! Aumenta il vento piano.|Cześć! Dodawaj wiatr powoli.|風を少しずつ強くしてね。|Привіт! Додавай вітер повільно.
-Vítejte v tunelu. Přidávejte vítr pomalu.|Welcome! Add wind slowly.|Willkommen! Wind langsam erhöhen.|¡Bienvenido! Sube el viento despacio.|Bienvenue ! Augmentez le vent doucement.|Benvenuto! Aumenta il vento piano.|Witamy! Dodawaj wiatr powoli.|ようこそ。風を少しずつ強くしてください。|Вітаємо! Додавайте вітер повільно.
-Skvěle! Tunel vypínáme, přistáváš.|Great! Fan stopping, you’re landing.|Super! Gebläse aus, du landest.|¡Genial! Apagamos, vas a aterrizar.|Super ! On coupe, tu atterris.|Grande! Spegniamo, stai atterrando.|Świetnie! Wyłączamy, lądujesz.|送風を止めます。着地するよ。|Чудово! Вимикаємо, ти приземляєшся.
-Výborně! Tunel vypínáme, přistáváte.|Well done! Fan stopping, landing now.|Sehr gut! Gebläse aus, Sie landen.|¡Muy bien! Apagamos, va a aterrizar.|Bravo ! On coupe, vous atterrissez.|Ottimo! Spegniamo, sta atterrando.|Brawo! Wyłączamy, lądowanie.|送風を止めます。着地します。|Відмінно! Вимикаємо, посадка.
-Tvrdý dopad: # m/s. Vítr stahuj pomaleji.|Hard landing: # m/s. Lower wind slower.|Harte Landung: # m/s. Wind langsamer senken.|Golpe fuerte: # m/s. Baja el viento despacio.|Choc brutal : # m/s. Baisse le vent doucement.|Botta: # m/s. Riduci il vento piano.|Twarde lądowanie: # m/s. Zmniejszaj wolniej.|強い着地：# m/s。風はゆっくり弱めて。|Жорстка посадка: # м/с. Зменшуй повільніше.
-Jsi u stropu letové komory!|You’re at the ceiling!|Du bist an der Decke!|¡Estás en el techo!|Tu es au plafond !|Sei al soffitto!|Jesteś pod sufitem!|天井です！|Ти під стелею!
-Všech # úkolů splněno!|All # tasks done!|Alle # Aufgaben erfüllt!|¡# tareas completadas!|# missions réussies !|Completati # compiti!|Wykonano # zadań!|#個の課題クリア！|Усі # завдань виконано!
-srovnej se (drž ↓)|level out (hold ↓)|ausrichten (↓ halten)|nivélate (mantén ↓)|redresse-toi (tiens ↓)|raddrizzati (tieni ↓)|wyrównaj (trzymaj ↓)|姿勢を戻せ（↓）|вирівняйся (тримай ↓)`.split('\n').map(l=>l.split('|'));
-const MAP=new Map(DICT.map(r=>[r[0],r]));
-[['JÁ LÉTÁM! Koukej, já letím!!!','Páni, já opravdu letím!','Ty brďo, já fakt letím!'],['UÁÁÁÁÁÁÁ! Točím se!!!','Uááá, ztrácím rovnováhu!','Ne ne ne, motám se!!!'],['Uf! Už to zase mám!','Uf, už to mám pod kontrolou.','Dobrý, mám to. To nikdo neviděl.'],['Výborně, to vyšlo!','JOOO! Dal jsem to!!!','JOOO! Dala jsem to!!!','Easy!','Dáno na první dobrou!','Jsem borec, ne?','Jsem dobrá, ne?'],['Škoda, že už je konec.','Už konec? Ještě chvilku, prosím!','Cože, už konec?'],['Au, to bylo sklo!','Au! Bum do skla!','Au! To sklo je nějak blízko.']].forEach(([base,...v])=>v.forEach(x=>MAP.set(x,MAP.get(base))));
-[['Čau, chci si zalétat! Je mi # let, vážím # kg a měřím # cm.','Dobrý den, chci si zalétat! Je mi # let, vážím # kg a měřím # cm.'],['Jakou kombinézu si přejete?','Jakou kombinézu chceš?'],['Oblečte se prosím a zapněte zip.','Obleč si ji a zapni zip.'],['Nasaďte si helmu a zapněte pásek.','Nasaď si helmu a zapni pásek.'],['Pojďte dovnitř.','Pojď dovnitř!'],['JÁ BUDU LÉTAT! JÁ BUDU LÉTAT! JÁ BUDU LÉTAT!','Sedí to skvěle. Už se nemůžu dočkat!'],['Hustý! Tak jdeme na to, ne?','Sedí to skvěle. Už se nemůžu dočkat!'],['To bylo SUPER!!! Tady máš helmu.','Bylo to skvělé. Tady je helma.'],['Ty jo, to byla pecka! Na, helma.','Bylo to skvělé. Tady je helma.'],['A teď kombinézu.','A teď kombinéza.'],['A kombinéza. Skoro mi ji bylo líto sundat.','A teď kombinéza.'],['Děkuju moc! Příště přijdu zas!','Moc vám děkuji za krásný zážitek.'],['Díky, fakt dobrý! Příště vezmu kámoše.','Moc vám děkuji za krásný zážitek.'],['Tady máš penízky. Ahoj!','Prosím, tady jsou peníze. Na shledanou!'],['Tady je to. Čau!','Prosím, tady jsou peníze. Na shledanou!']].forEach(([x,y])=>MAP.set(x,MAP.get(y)));
-let lang=0;try{lang=Math.max(0,LANGS.findIndex(l=>l[0]===localStorage.getItem('vt-lang')))}catch(e){}
-function one(t){
- const nums=[],key=t.trim().replace(/\d+(\.\d+)?/g,n=>{if(n==='360')return n;nums.push(n);return'#'});
- let r=MAP.get(t.trim());if(r)return t.replace(t.trim(),r[lang]);
- r=MAP.get(key);return r?t.replace(t.trim(),r[lang].replace(/#/g,()=>nums.shift())):null;
-}
-function tr(t){if(!lang||!t)return t;return one(t)??String(t).split(/(\n| · |: )/).map(p=>one(p)??p).join('')}
-function trNode(n){if(n.nodeType!==3){n.childNodes&&n.childNodes.forEach(trNode);return}if(n.nodeValue!==n._tr)n._cz=n.nodeValue;const v=tr(n._cz);n._tr=v;if(n.nodeValue!==v)n.nodeValue=v}
-if(window.MutationObserver){trNode(document.body);new MutationObserver(l=>l.forEach(m=>{if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)})).observe(document.body,{subtree:true,childList:true,characterData:true});
- const P=CanvasRenderingContext2D.prototype;for(const fn of['fillText','measureText']){const old=P[fn];P[fn]=function(t,...a){return old.call(this,tr(t),...a)}}}
-// vlaječky
-function flag(c,i,x,y,w,hh){
- const R=(col,a,b,d,e)=>{c.fillStyle=col;c.fillRect(x+a*w,y+b*hh,d*w,e*hh)},V3=(a,b,d)=>{R(a,0,0,1/3,1);R(b,1/3,0,1/3,1);R(d,2/3,0,1/3,1)},H2_=(a,b)=>{R(a,0,0,1,.5);R(b,0,.5,1,.5)},code=LANGS[i][0];
- if(code==='cs'){H2_('#fff','#d7141a');c.fillStyle='#11457e';c.beginPath();c.moveTo(x,y);c.lineTo(x+w/2,y+hh/2);c.lineTo(x,y+hh);c.fill()}
- else if(code==='en'){R('#012169',0,0,1,1);c.save();c.beginPath();c.rect(x,y,w,hh);c.clip();for(const[col,lw]of[['#fff',.22],['#c8102e',.08]]){c.strokeStyle=col;c.lineWidth=hh*lw;c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y+hh);c.moveTo(x+w,y);c.lineTo(x,y+hh);c.stroke()}c.restore();R('#fff',.38,0,.24,1);R('#fff',0,.33,1,.34);R('#c8102e',.43,0,.14,1);R('#c8102e',0,.4,1,.2)}
- else if(code==='de'){R('#000',0,0,1,.34);R('#d00',0,.33,1,.34);R('#ffce00',0,.66,1,.34)}
- else if(code==='es'){R('#aa151b',0,0,1,1);R('#f1bf00',0,.25,1,.5)}
- else if(code==='fr')V3('#002395','#fff','#ed2939');else if(code==='it')V3('#009246','#fff','#ce2b37');
- else if(code==='pl')H2_('#fff','#dc143c');else if(code==='uk')H2_('#0057b7','#ffd700');
- else{R('#fff',0,0,1,1);c.fillStyle='#bc002d';c.beginPath();c.arc(x+w/2,y+hh/2,hh*.3,0,7);c.fill()}
- c.strokeStyle='#141414';c.lineWidth=1.5;c.strokeRect(x,y,w,hh);
-}
-let chosen=0;
-function languages(){
- chosen=lang;let col;do col=pick(COLORS)[1];while(col===warnColor);warnColor=col;
- const a=Math.random()*LANGS.length|0,b=(a+1+(Math.random()*(LANGS.length-1)|0))%LANGS.length;
- WV={flags:[a,b],color:col,fit:pick(FITS),girl:Math.random()<.5,skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f'])};
- panel('JAZYK',[]);$('sc').className='menu score warn lang';
- const btn=(label,fn)=>{const q=document.createElement('button');q.textContent=label;q.onclick=fn;$('act').append(q);return q};
- const all=LANGS.map((l,i)=>{const q=btn(l[1],()=>{chosen=i;all.forEach((z,j)=>z.classList.toggle('on',j===i))}),cn=document.createElement('canvas');cn.width=48;cn.height=32;cn.className='fl';flag(cn.getContext('2d'),i,1,1,46,30);q.prepend(cn);if(i===lang)q.classList.add('on');return q});
- btn('Potvrdit',()=>{lang=chosen;try{localStorage.setItem('vt-lang',LANGS[lang][0])}catch(e){}trNode(document.body);load(menu,'Nastavuji jazyk')}).className='wide';
- btn('Zpět',settings).className='wide';
-}
-function menuScene(){
- const W=cv.clientWidth,H2=cv.clientHeight,d=Math.min(2,devicePixelRatio||1),keep=V;
- size(cv,W*d,H2*d);o.setTransform(d,0,0,d,0,0);o.fillStyle='#bfe3f2';o.fillRect(0,0,W,H2);
- rr(12,14,W-24,H2-28,24,'#e8f8ff');
- o.lineWidth=2;o.strokeStyle='#7fc4e0';for(let i=0;i<24;i++){const x=30+(i*67)%(W-60),y=H2-30-(now*190+i*91)%(H2-80);o.beginPath();o.moveTo(x,y);o.lineTo(x,y+22);o.stroke()}
-if($('sc').className.includes('warn'))return warnFlyer(W,H2);
- CAST.forEach((c,i)=>{V=c;const k=Math.min(W/600,H2/800);o.save();o.translate(W*(i%2?.7:.3)+Math.sin(now+i*2)*14,H2*(.16+i*.22)+Math.sin(now*1.7+i)*12);o.rotate((i%2?-1:1)*(Math.PI/2+Math.sin(now*.8+i)*.3));person(0,105*k,k,0,false,{arm:2.3,leg:.45});o.restore()});
- V=keep;
-}
-let saved=0;addEventListener('pagehide',save);
-// ---------- pauza ----------
-let paused=false,pt=0,pose=0,poseT=0,PV;
-function openPause(){
- $('pz').className='';$('ptxt').textContent='';
- paused=true;for(const n in keys)keys[n]=0;
- const last=PV&&PV.color;let col;do col=pick(COLORS)[1];while(col===last);
- PV={color:col,fit:pick(FITS),girl:Math.random()<.5,skin:pick(['#ffd7b5','#f1bd91','#c98e62','#8d5a3b']),hair:pick(['#4a2c1a','#e0a830','#222222','#b5471f']),shirt:'#9ad1d4',dress:1,zip:1,helm:1,strap:1,hero:Math.random()<.2};
- pose=(pose+1+(Math.random()*5|0))%6;if(PV.hero)PV.color=COLORS[1][1];$('reset').disabled=['pay','encoat','leave'].includes(mode);$('pz').hidden=false;
-}
-function closePause(){paused=false;$('pz').hidden=true}
-function finishFlag(t){
- const hx=52,hy=12,ux=.34,uy=-.94,len=122,tx=hx+ux*len,ty=hy+uy*len;
- tube([[hx-ux*14,hy-uy*14],[tx,ty]],5,'#b98550');circ(tx,ty,5,'#ffc83d');circ(hx,hy,9,V.skin);
- // vlajka kolmo k tyči, vlní se od proudu vzduchu
- const pt=(i,j)=>{const w=Math.sin(i*.95-t*11)*i*1.7;return[tx-ux*(j*11+4+w)-uy*i*11,ty-uy*(j*11+4+w)+ux*i*11]};
- for(let i=0;i<6;i++)for(let j=0;j<4;j++){o.beginPath();[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)].forEach((p,n)=>o[n?'lineTo':'moveTo'](...p));o.closePath();o.fillStyle=(i+j)%2?'#fff':INK;o.fill()}
- o.strokeStyle=INK;o.lineWidth=2.5;o.beginPath();for(let i=0;i<=6;i++)o.lineTo(...pt(i,0));for(let i=6;i>=0;i--)o.lineTo(...pt(i,4));o.closePath();o.stroke();
-}
-function pauseScene(){
- const cn=$('pc'),W=cn.clientWidth,H2=cn.clientHeight,d=Math.min(2,devicePixelRatio||1),keep=[V,s,o],t=pt;
- size(cn,W*d,H2*d);o=cn.getContext('2d');o.setTransform(d,0,0,d,0,0);
- V=PV;const k=Math.min(W/300,H2/300),a=Math.sin(t*4);
- o.translate(W/2,H2/2+Math.sin(t*3)*6);o.scale(k,k);
- if($('pz').className==='day'){s={h:Math.PI,t,th:0,wind:50,lost:false};o.scale(.9,.9);side(0,0);finishFlag(t)}
- else if(pose===5){o.scale(1.15,1.15);person(0,105,1,0,false,{arm:2.1+Math.sin(t*9)*.04,leg:.5})} // pohled zdola
- else{
-  // 0 břicho čelem, 1 záda čelem, 2 otáčení, 3 sit fly, 4 head down
-  s={h:[Math.PI,Math.PI,t*2,2.2,2.2][pose],t,th:0,wind:50,lost:false};o.scale(1.3,1.3);side([0,1,0,2,3][pose],0);
- }
- [V,s,o]=keep;
-}
-$('nextday').onclick=()=>{closePause();st.end=null;save();play()};
-$('daymenu').onclick=()=>{closePause();st.end=null;save();toMenu()};
-$('ham').onclick=$('ham2').onclick=openPause;$('back').onclick=closePause;
-$('reset').onclick=()=>{closePause();if(mode==='fly')return reset();V.dress=V.zip=V.helm=V.strap=0;V.coat=V.ca=V.cz=1;sc(true);go('arrive');talk('Začínáme znovu…')};
-$('home').onclick=()=>{closePause();save();toMenu()};
-function loop(ms){
- const dt=Math.min(.05,(ms-last)/1000);last=ms;
- if(paused){pt+=dt;pauseScene();requestAnimationFrame(loop);return}
- now+=dt;
- if(mode!=='menu'&&mode!=='load'){st.min+=dt*20/60;saved+=dt;if(saved>3){saved=0;save()}}
- if(mode==='fly'){const done=s.n>=10;if(done)ending(dt);if(mode==='fly'){step(dt);comment(dt);s.mt-=dt;spin+=s.wind*dt*.4;for(const q of streaks){q.y+=s.wind*dt*.25;if(q.y>H){q.y=0;q.x=Math.random()*2-1}}draw()}}
- else if(mode==='menu')menuScene();else if(mode==='load')loadScene();else scene();
- requestAnimationFrame(loop)}
-menu();requestAnimationFrame(loop);
+requestAnimationFrame(frame);
+if(still)addEventListener('resize',()=>requestAnimationFrame(frame));
 </script></body></html>
